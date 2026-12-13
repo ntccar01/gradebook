@@ -630,6 +630,16 @@
     font-weight: 700;
     background: #fee2e2;
   }
+  select.cell-select.remark-empty {
+    color: #94a3b8;
+    font-size: 11px;
+  }
+  select.cell-select option {
+    color: #0f172a;
+    background: #ffffff;
+    font-weight: 400;
+    font-size: 13px;
+  }
 
   /* Score validation states */
   .cell-input.score-invalid {
@@ -1576,20 +1586,34 @@
             <option value="table">依目前表格順序</option>
           </select>
         </div>
+        <div class="form-row" style="justify-content:flex-end;">
+          <label>欣河校務系統快捷帶入</label>
+          <button type="button" class="btn btn-outline btn-sm" style="height:33px;" onclick="applyXinheDefaultCodes()">⚡ 套用欣河常見代碼（缺考 -1 ／ 免試 -3）</button>
+        </div>
         <div class="form-row">
           <label for="adminCopyAbsentMode">考試欄打「缺」的學生要輸出</label>
           <div style="display:flex; gap:6px; align-items:center;">
             <select id="adminCopyAbsentMode" onchange="onAdminCopyPrefChange()" style="flex:1;">
               <option value="blank">留空白</option>
               <option value="zero">填 0</option>
-              <option value="code">校務系統缺考代碼 ➔</option>
+              <option value="code">欣河缺考代碼 ➔</option>
             </select>
-            <input type="text" id="adminCopyAbsentCode" maxlength="10" placeholder="輸入代碼" style="width:96px;" oninput="onAdminCopyPrefChange()">
+            <input type="text" id="adminCopyAbsentCode" maxlength="10" placeholder="例如 -1" style="width:92px;" oninput="onAdminCopyPrefChange()">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="adminCopyExcusedMode">考試欄打「免／免試」的學生要輸出</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="adminCopyExcusedMode" onchange="onAdminCopyPrefChange()" style="flex:1;">
+              <option value="blank">留空白</option>
+              <option value="code">欣河免試代碼 ➔</option>
+            </select>
+            <input type="text" id="adminCopyExcusedCode" maxlength="10" placeholder="例如 -3" style="width:92px;" oninput="onAdminCopyPrefChange()">
           </div>
         </div>
       </div>
       <div style="font-size:12px; color:#475569; margin-top:-4px;">
-        ※ 打「免」的格子輸出空白；學期總成績中「扣考」學生一律輸出 0。設定會自動記住，下次不用重設。
+        ※ 學期總成績中「扣考」學生一律輸出 0；設定會自動記住，日後開欣河系統查到代碼可隨時修改。
       </div>
 
       <div class="admin-copy-status" id="adminCopyStatus" role="status" aria-live="polite"></div>
@@ -2466,7 +2490,7 @@ function parseCellScore(raw) {
   const s = String(raw ?? '').trim();
   if (!s) return { kind: 'empty', val: null, invalid: false };
   if (s === '缺' || s.toUpperCase() === 'ABS') return { kind: 'absent', val: 0, invalid: false };
-  if (s === '免' || s === '假' || s === '-') return { kind: 'excused', val: null, invalid: false };
+  if (s === '免' || s === '免試' || s === '假' || s === '-') return { kind: 'excused', val: null, invalid: false };
   const num = Number(s);
   if (!Number.isNaN(num) && Number.isFinite(num)) {
     if (num < 0 || num > 100) {
@@ -3318,7 +3342,7 @@ function renderRemarkSelectCell(rIdx, val, navCol) {
   const clean = String(val ?? '').trim();
   const isBan = clean === '扣考';
   const hasCustom = clean !== '' && clean !== '扣考';
-  const activeCls = isBan ? 'ban-active' : '';
+  const activeCls = isBan ? 'ban-active' : (clean === '' ? 'remark-empty' : '');
   return `
     <td>
       <select class="cell-input cell-select ${activeCls}"
@@ -3326,7 +3350,7 @@ function renderRemarkSelectCell(rIdx, val, navCol) {
         onchange="handleRemarkSelect(${rIdx}, this)"
         onkeydown="handleGridKeydown(event, ${rIdx}, ${navCol})"
         title="選擇「扣考」時，學期總成績將自動標註為 0 分">
-        <option value="" ${clean === '' ? 'selected' : ''}></option>
+        <option value="" ${clean === '' ? 'selected' : ''}>空白</option>
         <option value="扣考" ${isBan ? 'selected' : ''}>扣考</option>
         ${hasCustom ? `<option value="${escHtml(clean)}" selected>${escHtml(clean)}</option>` : ''}
         <option value="__custom__">自訂...</option>
@@ -4013,24 +4037,26 @@ const adminCopyState = {
 };
 
 function loadAdminCopyPrefs() {
-  const def = { order: 'id', absentMode: 'blank', absentCode: '' };
+  const def = { order: 'id', absentMode: 'blank', absentCode: '', excusedMode: 'blank', excusedCode: '' };
   try {
     const raw = JSON.parse(localStorage.getItem(ADMIN_COPY_PREFS_KEY) || '{}');
     return {
       order: ['id', 'seat', 'table'].includes(raw.order) ? raw.order : def.order,
       absentMode: ['blank', 'zero', 'code'].includes(raw.absentMode) ? raw.absentMode : def.absentMode,
-      absentCode: sanitizeAbsentCode(raw.absentCode)
+      absentCode: sanitizeAdminCode(raw.absentCode),
+      excusedMode: ['blank', 'code'].includes(raw.excusedMode) ? raw.excusedMode : def.excusedMode,
+      excusedCode: sanitizeAdminCode(raw.excusedCode)
     };
   } catch (_) {
     return def;
   }
 }
 
-function sanitizeAbsentCode(v) {
+function sanitizeAdminCode(v) {
   return String(v ?? '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 10);
 }
 
-function isValidAbsentCode(code) {
+function isValidAdminCode(code) {
   if (!code) return false;
   if (/^[=+@]/.test(code)) return false;
   if (code.startsWith('-') && !/^-\d+(\.\d+)?$/.test(code)) return false;
@@ -4047,8 +4073,18 @@ function readAdminCopyPrefsFromUI() {
   return {
     order: document.getElementById('adminCopyOrder').value,
     absentMode: document.getElementById('adminCopyAbsentMode').value,
-    absentCode: sanitizeAbsentCode(document.getElementById('adminCopyAbsentCode').value)
+    absentCode: sanitizeAdminCode(document.getElementById('adminCopyAbsentCode').value),
+    excusedMode: document.getElementById('adminCopyExcusedMode').value,
+    excusedCode: sanitizeAdminCode(document.getElementById('adminCopyExcusedCode').value)
   };
+}
+
+function applyXinheDefaultCodes() {
+  document.getElementById('adminCopyAbsentMode').value = 'code';
+  document.getElementById('adminCopyAbsentCode').value = '-1';
+  document.getElementById('adminCopyExcusedMode').value = 'code';
+  document.getElementById('adminCopyExcusedCode').value = '-3';
+  onAdminCopyPrefChange();
 }
 
 // Find the fixed copy items for the active sheet (exam columns + semester final)
@@ -4137,6 +4173,7 @@ function buildAdminCopyValues(sheet, item, prefs) {
   let blankCount = 0;
   let invalidCount = 0;
   let absentCount = 0;
+  let excusedCount = 0;
   let bannedCount = 0;
 
   for (const r of rows) {
@@ -4182,7 +4219,9 @@ function buildAdminCopyValues(sheet, item, prefs) {
         if (prefs.absentMode === 'zero') value = '0';
         else if (prefs.absentMode === 'code') value = prefs.absentCode;
       } else if (p.kind === 'excused') {
-        note = '免';
+        excusedCount++;
+        note = String(raw ?? '').trim() === '免試' ? '免試' : '免';
+        if (prefs.excusedMode === 'code') value = prefs.excusedCode;
       }
     }
     if (value === '') blankCount++;
@@ -4196,6 +4235,7 @@ function buildAdminCopyValues(sheet, item, prefs) {
     blankCount,
     invalidCount,
     absentCount,
+    excusedCount,
     bannedCount
   };
 }
@@ -4203,10 +4243,18 @@ function buildAdminCopyValues(sheet, item, prefs) {
 function validateAdminCopyResult(item, prefs, res) {
   if (item.kind === 'col' && prefs.absentMode === 'code' && res.absentCount > 0) {
     if (!prefs.absentCode) {
-      return { ok: false, reason: '⚠️ 您選擇「校務系統缺考代碼」但尚未輸入代碼，請先在右上方填入代碼再複製。' };
+      return { ok: false, reason: '⚠️ 您選擇「欣河缺考代碼」但尚未輸入代碼，請先填入缺考代碼再複製。' };
     }
-    if (!isValidAbsentCode(prefs.absentCode)) {
-      return { ok: false, reason: '⚠️ 缺考代碼不可使用公式符號開頭（如 =、+、@ 或非數字負號），請修改為校務系統允許的代碼（例如 -1 或 缺考）。' };
+    if (!isValidAdminCode(prefs.absentCode)) {
+      return { ok: false, reason: '⚠️ 缺考代碼不可使用公式符號開頭（如 =、+、@ 或非數字負號），請修改為校務系統允許的代碼（例如 -1）。' };
+    }
+  }
+  if (item.kind === 'col' && prefs.excusedMode === 'code' && res.excusedCount > 0) {
+    if (!prefs.excusedCode) {
+      return { ok: false, reason: '⚠️ 您選擇「欣河免試代碼」但尚未輸入代碼，請先填入免試代碼再複製。' };
+    }
+    if (!isValidAdminCode(prefs.excusedCode)) {
+      return { ok: false, reason: '⚠️ 免試代碼不可使用公式符號開頭（如 =、+、@ 或非數字負號），請修改為校務系統允許的代碼（例如 -3）。' };
     }
   }
   if (res.lines.length === 0) {
@@ -4228,6 +4276,8 @@ function openAdminCopyModal() {
   document.getElementById('adminCopyOrder').value = prefs.order;
   document.getElementById('adminCopyAbsentMode').value = prefs.absentMode;
   document.getElementById('adminCopyAbsentCode').value = prefs.absentCode;
+  document.getElementById('adminCopyExcusedMode').value = prefs.excusedMode;
+  document.getElementById('adminCopyExcusedCode').value = prefs.excusedCode;
 
   const items = getAdminCopyItems(sheet);
   if (!items.some(it => it.key === adminCopyState.selectedKey)) {
@@ -4268,6 +4318,7 @@ function onAdminCopyPrefChange() {
   const sheet = getActiveSheet();
   const prefs = readAdminCopyPrefsFromUI();
   document.getElementById('adminCopyAbsentCode').disabled = prefs.absentMode !== 'code';
+  document.getElementById('adminCopyExcusedCode').disabled = prefs.excusedMode !== 'code';
   saveAdminCopyPrefs(prefs);
   const item = getSelectedAdminItem(sheet);
   const prevMeta = item ? adminCopyState.copiedMeta[`${sheet.id}|${item.key}`] : null;
@@ -4314,6 +4365,8 @@ function renderAdminCopyItems() {
   }
   document.getElementById('adminCopyAbsentCode').disabled =
     document.getElementById('adminCopyAbsentMode').value !== 'code';
+  document.getElementById('adminCopyExcusedCode').disabled =
+    document.getElementById('adminCopyExcusedMode').value !== 'code';
 }
 
 function getSelectedAdminItem(sheet) {
@@ -4425,6 +4478,7 @@ function copyAdminItem(key) {
       const extra = [];
       if (res.skippedExcluded) extra.push(`已略過休學 ${res.skippedExcluded} 位`);
       if (res.absentCount) extra.push(`缺考 ${res.absentCount} 位`);
+      if (res.excusedCount) extra.push(`免試 ${res.excusedCount} 位`);
       if (res.bannedCount) extra.push(`扣考 ${res.bannedCount} 位輸出 0`);
       const blankMsg = res.blankCount ? `；其中 ${res.blankCount} 位為空白，請到校務系統確認` : '';
       setAdminCopyStatus(res.blankCount ? 'warn' : 'ok',
