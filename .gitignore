@@ -1,0 +1,6 @@
+# Prevent local gradebook Excel files and JSON backups (student PII) from ever being pushed
+*.xlsx
+*.xls
+*.csv
+*.json
+成績登錄系統.html

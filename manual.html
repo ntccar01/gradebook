@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系統使用說明手冊｜國立臺東專科學校附設高職部・網頁式成績登錄系統</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-dark: #132742;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    font-size: 15px;
+  }
+
+  /* ===== Layout: Fixed Sidebar + Content ===== */
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #1e293b;
+    z-index: 50;
+  }
+
+  .sidebar-header {
+    padding: 18px 18px 14px;
+    background: linear-gradient(135deg, #172e4d 0%, #0f172a 100%);
+    border-bottom: 1px solid #1e293b;
+  }
+
+  .sidebar-badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-header h1 {
+    margin: 0;
+    font-size: 17px;
+    color: #fff;
+    line-height: 1.35;
+  }
+
+  .search-box {
+    padding: 12px 14px;
+    border-bottom: 1px solid #1e293b;
+  }
+
+  .search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    border-radius: 7px;
+    padding: 8px 30px 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .search-input::placeholder {
+    color: #94a3b8;
+  }
+  .search-input:focus {
+    outline: 2px solid #38bdf8;
+    border-color: transparent;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 7px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 14px;
+    display: none;
+  }
+
+  .toc-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toc-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    transition: all 0.15s ease;
+  }
+  .toc-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+  .toc-link.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  }
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 11.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .toc-link.active .toc-num {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .sidebar-footer {
+    padding: 12px 14px;
+    border-top: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .side-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    font-family: inherit;
+  }
+  .side-btn-primary {
+    background: #38bdf8;
+    color: #0f172a;
+  }
+  .side-btn-primary:hover {
+    background: #7dd3fc;
+  }
+  .side-btn-outline {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-color: #334155;
+  }
+  .side-btn-outline:hover {
+    background: #334155;
+  }
+
+  /* Mobile Top Bar (for half-screen side-by-side viewing!) */
+  .mobile-topbar {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  .mobile-toc-select {
+    flex: 1;
+    max-width: 360px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #fff;
+    font-size: 13.5px;
+    font-family: inherit;
+  }
+
+  /* ===== Main Content Area ===== */
+  .content-area {
+    flex: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 32px 64px;
+  }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(30, 58, 95, 0.18);
+  }
+  .hero-banner h2 {
+    margin: 0 0 8px;
+    font-size: 23px;
+  }
+  .hero-banner p {
+    margin: 0;
+    color: #dbeafe;
+    font-size: 14.5px;
+  }
+
+  .quick-jump-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .jump-chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    transition: background 0.15s;
+  }
+  .jump-chip:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .unit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    scroll-margin-top: 20px;
+  }
+
+  .unit-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .unit-tag {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid #bfdbfe;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .unit-header h3 {
+    margin: 0;
+    font-size: 19px;
+    color: var(--primary);
+  }
+
+  .unit-card h4 {
+    margin: 18px 0 8px;
+    font-size: 16px;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .unit-card p {
+    margin: 0 0 10px;
+    color: #334155;
+  }
+
+  .unit-card ul, .unit-card ol {
+    margin: 6px 0 14px;
+    padding-left: 22px;
+    color: #334155;
+  }
+  .unit-card li {
+    margin-bottom: 6px;
+  }
+
+  /* Step grid cards */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 12px 0 16px;
+  }
+  .step-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 15px;
+  }
+  .step-num {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-bottom: 6px;
+  }
+  .step-box strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #0f172a;
+    font-size: 14.5px;
+  }
+  .step-box span {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  /* Callout boxes */
+  .callout {
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin: 12px 0;
+    font-size: 14px;
+    border-left: 4px solid;
+  }
+  .callout-privacy {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .callout-tip {
+    background: #ecfdf5;
+    border-color: #059669;
+    color: #065f46;
+  }
+  .callout-warn {
+    background: #fffbeb;
+    border-color: #d97706;
+    color: #92400e;
+  }
+  .callout-danger {
+    background: #fef2f2;
+    border-color: #dc2626;
+    color: #991b1b;
+  }
+
+  /* Guide tables */
+  table.doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 14px;
+  }
+  table.doc-table th, table.doc-table td {
+    border: 1px solid var(--border);
+    padding: 8px 11px;
+    text-align: left;
+  }
+  table.doc-table th {
+    background: #f1f5f9;
+    color: #1e293b;
+    font-weight: 700;
+  }
+  table.doc-table tr:nth-child(even) td {
+    background: #fafbfc;
+  }
+
+  /* UI Button Mock Pills */
+  .ui-btn {
+    display: inline-block;
+    background: #1e3a5f;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    margin: 0 2px;
+    white-space: nowrap;
+  }
+  .ui-btn.amber {
+    background: #f59e0b;
+    color: #111827;
+  }
+  .ui-btn.light {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+  }
+  .ui-btn.purple {
+    background: #ede9fe;
+    color: #6d28d9;
+    border: 1px solid #c4b5fd;
+  }
+
+  kbd {
+    background: #f1f5f9;
+    border: 1px solid #94a3b8;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    color: #0f172a;
+    font-weight: 700;
+  }
+
+  .qa-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+    background: #fafbfc;
+  }
+  .qa-q {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 5px;
+    font-size: 15px;
+  }
+  .qa-a {
+    color: #334155;
+    font-size: 14px;
+  }
+
+  .no-match-box {
+    display: none;
+    background: #fff;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  /* Responsive: when teacher puts manual in a narrow side-by-side window (<920px) */
+  @media (max-width: 920px) {
+    .layout {
+      flex-direction: column;
+    }
+    .sidebar {
+      display: none;
+    }
+    .mobile-topbar {
+      display: flex;
+    }
+    .content-area {
+      padding: 18px 14px 48px;
+    }
+    .unit-card {
+      padding: 18px 16px;
+      scroll-margin-top: 62px;
+    }
+  }
+
+  @media print {
+    .sidebar, .mobile-topbar, .quick-jump-chips {
+      display: none !important;
+    }
+    body {
+      background: #fff;
+      font-size: 11pt;
+    }
+    .content-area {
+      max-width: none;
+      padding: 0;
+    }
+    .unit-card {
+      box-shadow: none;
+      break-inside: avoid;
+      margin-bottom: 14pt;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Responsive Top Bar for Half-Screen Side-by-Side Viewing -->
+<div class="mobile-topbar">
+  <strong style="white-space:nowrap;font-size:14px;">📖 操作手冊目錄：</strong>
+  <select class="mobile-toc-select" onchange="if(this.value) location.hash = this.value;">
+    <option value="#unit-1">單元一：快速上手與本機隱私須知</option>
+    <option value="#unit-2">單元二：建立班級課程與多分頁管理</option>
+    <option value="#unit-3">單元三：匯入學生名單與座號轉換</option>
+    <option value="#unit-4">單元四：自訂評量項目與配分比例</option>
+    <option value="#unit-5">單元五：成績輸入、缺/免/休與快速填分</option>
+    <option value="#unit-6">單元六：整欄/多欄貼上、檔案匯入與復原鍵</option>
+    <option value="#unit-7">單元七：原住民「原」及格線與「扣考」歸零</option>
+    <option value="#unit-8">單元八：總成績微調（自動回推）與邊緣救濟</option>
+    <option value="#unit-9">單元九：A4 橫式列印/PDF、Excel 與備份</option>
+    <option value="#unit-10">單元十：常見問題 Q&amp;A</option>
+  </select>
+</div>
+
+<div class="layout">
+  <!-- Left Sticky Table of Contents Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-badge">國立臺東專科學校附設高職部</span>
+      <h1>📖 網頁式成績登錄系統<br>完整操作手冊</h1>
+    </div>
+
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <input type="text" id="manualSearchInput" class="search-input"
+               placeholder="🔍 搜尋關鍵字（如：原住民、貼上、回推...）"
+               oninput="filterManualUnits(this.value)">
+        <button class="search-clear" id="searchClearBtn" onclick="clearManualSearch()" title="清除搜尋">✕</button>
+      </div>
+    </div>
+
+    <nav class="toc-nav" id="tocNav">
+      <a class="toc-link active" href="#unit-1"><span class="toc-num">1</span><span>快速上手與本機隱私安全須知</span></a>
+      <a class="toc-link" href="#unit-2"><span class="toc-num">2</span><span>建立班級課程與多工作表管理</span></a>
+      <a class="toc-link" href="#unit-3"><span class="toc-num">3</span><span>匯入學生名單與座號自動轉換</span></a>
+      <a class="toc-link" href="#unit-4"><span class="toc-num">4</span><span>自訂評量項目名稱與配分比例</span></a>
+      <a class="toc-link" href="#unit-5"><span class="toc-num">5</span><span>成績輸入、缺/免/休與快速填分</span></a>
+      <a class="toc-link" href="#unit-6"><span class="toc-num">6</span><span>整欄/多欄貼上、檔案匯入與復原</span></a>
+      <a class="toc-link" href="#unit-7"><span class="toc-num">7</span><span>原住民「原」及格線與「扣考」歸零</span></a>
+      <a class="toc-link" href="#unit-8"><span class="toc-num">8</span><span>總成績微調（自動回推）與救濟</span></a>
+      <a class="toc-link" href="#unit-9"><span class="toc-num">9</span><span>A4 橫式列印/PDF、Excel 與備份</span></a>
+      <a class="toc-link" href="#unit-10"><span class="toc-num">10</span><span>常見問題 Q&amp;A 疑難排解</span></a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="side-btn side-btn-primary" href="./index.html" target="_blank" rel="noopener">🚀 開啟成績登錄系統</a>
+      <button class="side-btn side-btn-outline" onclick="window.print()">🖨️ 列印本說明手冊</button>
+    </div>
+  </aside>
+
+  <!-- Right Main Content -->
+  <main class="content-area">
+    <div class="hero-banner">
+      <h2>歡迎使用網頁式成績登錄系統操作手冊</h2>
+      <p>本手冊依「學期初建表 ➔ 平時登錄／批次匯入 ➔ 期末微調回推 ➔ A4 橫式列印繳交」分成 10 個單元。點擊左側目錄或下方快捷標籤，即可直接跳到您想查閱的功能說明；建議可將本視窗與成績系統視窗左右並排對照操作。</p>
+      <div class="quick-jump-chips">
+        <a class="jump-chip" href="#unit-1">🔒 資料存在哪裡？</a>
+        <a class="jump-chip" href="#unit-3">📥 匯入學號轉座號</a>
+        <a class="jump-chip" href="#unit-6">📋 從 Excel 貼上整欄成績</a>
+        <a class="jump-chip" href="#unit-7">🪪 原住民 40/50/60 及格線 &amp; 扣考</a>
+        <a class="jump-chip" href="#unit-8">🪄 總分自動回推微調</a>
+        <a class="jump-chip" href="#unit-9">🖨️ A4 橫式列印與 PDF</a>
+      </div>
+    </div>
+
+    <div id="noMatchBox" class="no-match-box">
+      找不到包含此關鍵字的單元，請嘗試其他字詞（例如：貼上、復原、原住民、扣考、回推、Excel、列印），或按右上角 ✕ 顯示全部單元。
+    </div>
+
+    <!-- ==================== UNIT 1 ==================== -->
+    <section class="unit-card" id="unit-1">
+      <div class="unit-header">
+        <span class="unit-tag">單元一</span>
+        <h3>🚀 快速上手與本機隱私安全須知（必讀）</h3>
+      </div>
+      <p>本系統專為<b>國立臺東專科學校附設高職部</b>課程設計，完整內建<b>「實習成績冊（37 欄）」</b>與<b>「學科成績冊（22 欄）」</b>兩種標準格式，免安裝任何軟體，打開網頁即可使用。</p>
+
+      <div class="callout callout-privacy">
+        <strong>🔒 您的學生名單與成績存在哪裡？會不會被別人看到？</strong>
+        <ul style="margin:6px 0 0;">
+          <li><b>100% 僅存於您個人電腦的瀏覽器本機（LocalStorage）</b>：系統沒有連接任何外部資料庫，您輸入的學號、姓名、身分註記與分數<b>完全不會上傳到網路或 GitHub 伺服器</b>，完全符合學生個資保護規範。</li>
+          <li><b>老師之間完全獨立互不可見</b>：即使全校老師同時打開同一個網址，每個人看到的都只是自己電腦裡的獨立資料，絕不會互相干擾或覆蓋。</li>
+        </ul>
+      </div>
+
+      <h4>⚠️ 本機儲存的 3 個重要特性（換電腦必看）</h4>
+      <div class="steps-grid">
+        <div class="step-box">
+          <span class="step-num">特性 1</span>
+          <strong>認「同台電腦 ＋ 同瀏覽器」</strong>
+          <span>在辦公室電腦用 Chrome 打的成績，回家開家裡電腦（或同台電腦改開 Edge）不會自動同步看到。若要跨電腦接續，請點上方 <span class="ui-btn">💾 備份專案</span> 下載 <code>.json</code> 檔，到另一台電腦點 <span class="ui-btn">📂 載入備份</span> 即可完整搬移！</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">特性 2</span>
+          <strong>公用「還原電腦」與「無痕視窗」</strong>
+          <span>工場或教室裝有「重開機自動還原卡」的電腦，或使用「無痕視窗」操作，關機後本機紀錄會被清空。若在此類電腦操作，離開前請務必點 <span class="ui-btn">💾 備份專案</span> 存進隨身碟或雲端硬碟。</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">特性 3</span>
+          <strong>自動即時存檔 ＋ 建議定期備份</strong>
+          <span>每輸入一格分數，左上角會顯示「✓ 已自動儲存 (時間)」，正常關機或斷網都不會消失。建議期中、期末完稿時順手點一下 <span class="ui-btn">💾 備份專案</span> 或 <span class="ui-btn">📚 匯出全部 Excel</span> 雙重留底。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== UNIT 2 ==================== -->
+    <section class="unit-card" id="unit-2">
+      <div class="unit-header">
+        <span class="unit-tag">單元二</span>
+        <h3>🗂️ 建立班級課程與多工作表（分頁）管理</h3>
+      </div>
+      <p>一位老師通常同時任教多個班級或多門實習／學科課程。系統底部設有像 Excel 一樣的<b>「工作表分頁列」</b>，讓您在同一個畫面統一管理整學期所有課程。</p>
+
+      <h4>1. 填寫課程基本資訊（上方白色資訊列）</h4>
+      <ul>
+        <li>在上方欄位輸入<b>學年度</b>（如 <code>115</code>）、<b>學期</b>（<code>1</code> 或 <code>2</code>）、<b>班級</b>（如 <code>汽車一甲</code>）、<b>科目／課程</b>與<b>教師姓名</b>，下方成績表的正式表頭與底部分頁名稱就會即時同步更新。</li>
+        <li><b>適用年級自動判讀</b>：當您在「班級」輸入含「一 / 1」、「二 / 2」、「三 / 3」的名稱時，旁邊的<b>「年級」</b>選單會自動切換為一、二、三年級（此設定會連動原住民學生的及格門檻，跨年級選修課也可手動切換）。</li>
+      </ul>
+
+      <h4>2. 新增工作表與「一鍵複製班級／課程」省時秘訣</h4>
+      <p>點擊畫面左下角的 <span class="ui-btn">＋ 新增工作表 / 複製班級課程</span>，可依您的情境選擇最省事的建表方式：</p>
+      <table class="doc-table">
+        <thead>
+          <tr><th style="width:36%">建表選項</th><th>適用教學情境與效果</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>🆕 建立空白「實習成績冊」</b></td>
+            <td>建立全新實習課（預設三大項：實習技能 60%、職業道德及安全衛生 25%、相關知識 15%）。</td>
+          </tr>
+          <tr>
+            <td><b>🆕 建立空白「學科成績冊」</b></td>
+            <td>建立全新一般學科課（預設三大項：期中考 30%、期末考 30%、作業／平時成績 40%）。</td>
+          </tr>
+          <tr>
+            <td><b>📋 同課程教另一班（複製欄位與配分）</b></td>
+            <td>例如同一門課教甲、乙兩班：保留您改好的評量項目名稱與配分比例，清空名單與成績供新班級匯入。</td>
+          </tr>
+          <tr>
+            <td><b>👥 同班級教另一門課（複製全班名單）</b></td>
+            <td>例如同一個班您同時教「實習」又教「學科」：直接把全班學號、座號、身分註記與姓名帶過去建立新表，<b>不用重複匯入名單</b>！</td>
+          </tr>
+          <tr>
+            <td><b>📑 完整複製目前工作表</b></td>
+            <td>連同名單與所有已輸入成績完整複製一份副本（適合試算不同調分方案時留底）。</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:13.5px;color:var(--muted);">💡 小技巧：在底部任一分頁籤上<b>連點兩下（或點 ✎ 圖示）</b>可自訂分頁名稱；點 <b>✕</b> 可刪除不需要的分頁。</p>
+    </section>
+
+    <!-- ==================== UNIT 3 ==================== -->
+    <section class="unit-card" id="unit-3">
+      <div class="unit-header">
+        <span class="unit-tag">單元三</span>
+        <h3>📥 匯入學生名單與座號自動轉換</h3>
+      </div>
+      <p>點擊上方工具列 <span class="ui-btn">📥 匯入學生名單</span>，系統支援三種快速建檔方式，並會<b>自動擷取學號最後兩位數字轉換為「座號」</b>：</p>
+
+      <div class="steps-grid">
+        <div class="step-box">
+          <span class="step-num">方式 A（最快）</span>
+          <strong>從 Excel 複製貼上</strong>
+          <span>在學校名單 Excel 選取「學號、姓名」（或含身分註記）按 <kbd>Ctrl</kbd>+<kbd>C</kbd>，貼入匯入視窗文字框即可自動解析預覽。</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">方式 B</span>
+          <strong>上傳 .xlsx / .csv 檔案</strong>
+          <span>點擊「上傳 Excel 或 CSV 名單檔」，系統會自動尋找表頭中的「學號、姓名、身分」欄位（支援校務系統常見的 Big5 與 UTF-8 編碼）。</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">方式 C</span>
+          <strong>從其他已建工作表帶入</strong>
+          <span>在匯入視窗上方下拉選單選擇本系統內其他分頁，一秒帶入同班學生名單。</span>
+        </div>
+      </div>
+
+      <ul>
+        <li><b>座號顯示格式切換</b>：上方工具列「座號格式」可隨時切換<b>「末兩碼補零（01, 02...）」</b>或<b>「整數不補零（1, 2...）」</b>。</li>
+        <li><b>特殊轉復學生座號微調</b>：若班上有轉學生或跨班重修生，學號末兩碼與班上實際座號不同，您仍可直接在表格的「座號」格手動修改，系統會記住您的手動設定，不會被覆蓋。</li>
+        <li><b>原住民身分自動識別</b>：若匯入名單中帶有「原住民、山地原住民、平地原住民」等字樣，匯入時會自動正規化標註為<b>「<code>原</code>」</b>。</li>
+      </ul>
+    </section>
+
+    <!-- ==================== UNIT 4 ==================== -->
+    <section class="unit-card" id="unit-4">
+      <div class="unit-header">
+        <span class="unit-tag">單元四</span>
+        <h3>⚙️ 自訂評量項目名稱與配分比例微調</h3>
+      </div>
+      <h4>1. 自訂每一個評量子欄名稱</h4>
+      <ul>
+        <li>表格中的 <code>實作1 ~ 實作5</code>、<code>報告1 ~ 報告5</code>、<code>出缺席</code>、<code>期中測驗</code> 以及所有標示「<code>自訂</code>」的空白備用欄，<b>直接用滑鼠點一下欄位文字即可改名</b>（例如改成 <code>冷媒充填</code>、<code>電表量測</code>、<code>Ch1小考</code>）。</li>
+        <li><b>空白欄自動忽略不計分母</b>：沒有輸入分數的空白欄位不會計入平均分母，也不會產生 <code>#DIV/0!</code> 錯誤；您可以只填寫本學期實際有評量的幾欄即可。</li>
+      </ul>
+
+      <h4>2. 微調三大項配分百分比與自動合規檢核</h4>
+      <ul>
+        <li>表頭大項中的百分比數字框（例如實習 <code>60</code>% / <code>25</code>% / <code>15</code>%，學科 <code>30</code>% / <code>30</code>% / <code>40</code>%）可直接點擊修改。</li>
+        <li><b>配分總和 100% 防呆</b>：若三大項加總不等於 <code>100%</code>，畫面會立即跳出黃色警示提醒檢查。</li>
+        <li><b>實習報告 10% 提醒</b>：實習成績冊表頭規範「實習報告不得少於總成績 10%」。當「實習技能」區有登錄成績時，系統會自動計算名稱含「<code>報告</code>」欄位的有效權重；若低於 10% 會顯示藍色溫馨提示供您參考（不會阻擋列印）。</li>
+      </ul>
+    </section>
+
+    <!-- ==================== UNIT 5 ==================== -->
+    <section class="unit-card" id="unit-5">
+      <div class="unit-header">
+        <span class="unit-tag">單元五</span>
+        <h3>⌨️ 日常成績輸入、特殊註記（缺／免／休）與整欄快速填分</h3>
+      </div>
+
+      <h4>1. 像 Excel 一樣順手的鍵盤導航</h4>
+      <ul>
+        <li>批改整疊考卷或報告時：輸入分數後按 <kbd>Enter</kbd>（或 <kbd>↓</kbd>）會<b>自動跳到同一欄下一位學生</b>；按 <kbd>Shift</kbd>+<kbd>Enter</kbd>（或 <kbd>↑</kbd>）跳回上一位；按 <kbd>←</kbd> <kbd>→</kbd> 或 <kbd>Tab</kbd> 左右移動欄位。</li>
+        <li><b>超範圍防呆</b>：若不小心少按或多按打成 <code>850</code> 或負數，格子會立刻變成<b>紅底紅框</b>並在上方跳出警示，避免算錯平均。</li>
+      </ul>
+
+      <h4>2. 缺考、公假免計與休轉學註記對照表</h4>
+      <table class="doc-table">
+        <thead>
+          <tr><th style="width:20%">輸入內容 / 按鈕</th><th style="width:28%">操作位置</th><th>計分與統計效果</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b><code>0 ~ 100</code> 數字</b></td>
+            <td>任一成績格（支援小數）</td>
+            <td>正常計入該大項平均。若低於該生及格線，網頁上會以紅字提醒。</td>
+          </tr>
+          <tr>
+            <td><b><code>缺</code></b></td>
+            <td>任一成績格直接打「缺」</td>
+            <td><b>缺考</b>：畫面顯示橘底「缺」，計算該大項平均時<b>以 <code>0</code> 分計入分母與總和</b>。</td>
+          </tr>
+          <tr>
+            <td><b><code>免</code> 或 <code>假</code></b></td>
+            <td>任一成績格直接打「免」</td>
+            <td><b>公假／免計</b>：畫面顯示灰底「免」，<b>不計入該生該大項的平均分母</b>。</td>
+          </tr>
+          <tr>
+            <td><b>右側 <code>休</code> 按鈕</b></td>
+            <td>學生列最右側「列操作」</td>
+            <td><b>休學／轉出停修</b>：整列變淡灰，<b>不列入上方全班總平均與及格率母數</b>（再點一次 <code>↩</code> 即可恢復）。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>3. 整欄快速填基底分與統一加減分</h4>
+      <p>像「出缺席、態度、安全觀念」這類全班大多數同分、僅少數同學加減的項目：點擊該欄名稱下方的 <span class="ui-btn light">⚡</span> 小閃電鈕 ➔ 切換到<b>「⚡ 整欄填基底分 / 加減分 / 清空」</b>分頁，即可一鍵全班預填基底分（如 <code>85</code> 分）或全欄統一 <code>+5</code> 分！</p>
+    </section>
+
+    <!-- ==================== UNIT 6 ==================== -->
+    <section class="unit-card" id="unit-6">
+      <div class="unit-header">
+        <span class="unit-tag">單元六</span>
+        <h3>📋 整欄／多欄成績貼上與外部檔案批次匯入（含復原急救）</h3>
+      </div>
+      <p>若您已在其他 Excel、Google 表單測驗或線上學習平台算好成績，系統提供 <b>3 種完全不衝突的匯入方式</b>，可依手邊資料格式自由選用：</p>
+
+      <table class="doc-table">
+        <thead>
+          <tr><th style="width:26%">操作入口</th><th style="width:32%">最適合什麼時候用？</th><th>操作步驟與防呆特色</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>① 表格內直接按<br><kbd>Ctrl</kbd>+<kbd>V</kbd> 貼上</b></td>
+            <td>外部 Excel 的學生排列順序與本表<b>完全一致</b>，想 1 秒貼完單欄或多欄時。</td>
+            <td>在外部 Excel 複製分數欄 ➔ 點本表第 1 位學生的目標分數格按 <kbd>Ctrl</kbd>+<kbd>V</kbd>。<br>✨ <b>智慧防貼歪</b>：就算您不小心連「姓名＋分數」一起框選貼進分數格，系統也會自動濾除姓名欄並對準學生！</td>
+          </tr>
+          <tr>
+            <td><b>② 點單欄表頭 <span class="ui-btn light">⚡</span><br>智慧對位貼上／上傳</b></td>
+            <td>匯入<b>單一欄成績</b>，但班級有<b>跳號、缺考漏列，或依交卷時間亂序</b>時（最安全！）。</td>
+            <td>在外部複製<b>「姓名＋分數」</b>（或學號／座號＋分數，連 Google 表單 <code>85 / 100</code> 格式都支援！）貼入 <span class="ui-btn light">⚡</span> 視窗 ➔ 系統<b>自動認人對位</b>並顯示預覽表，沒考的學生還可一鍵設為「<code>缺</code>」！若只貼純分數也會左右並排姓名供核對頭尾。</td>
+          </tr>
+          <tr>
+            <td><b>③ 點上方工具列<br><span class="ui-btn">📊 批次匯入成績</span></b></td>
+            <td>手上有外部 <code>.xlsx</code> / <code>.csv</code> 成績檔，想<b>一次挑選多個欄位</b>匯入時。</td>
+            <td>上傳檔案（支援多工作表切換）或貼上含表頭的多欄表格 ➔ 用下拉選單指定各欄要匯入本表哪一格（若匯入空白備用欄，還會<b>自動幫您帶入欄位名稱</b>）！</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-warn">
+        <strong>🛟 貼錯了怎麼辦？常駐「↩ 復原鍵」與一鍵急救！</strong>
+        <ul style="margin:6px 0 0;">
+          <li><b>上方常駐復原／重做鍵</b>：畫面最上方深藍工具列左邊固定設有 <span class="ui-btn amber">↩ 復原</span>（快速鍵 <kbd>Ctrl</kbd>+<kbd>Z</kbd>）與 <span class="ui-btn">↪ 重做</span>（<kbd>Ctrl</kbd>+<kbd>Y</kbd>），最多可連續退回 <b>15 步</b>，永遠不會消失，就算按到 F5 重新整理網頁也還能復原！</li>
+          <li><b>紅框錯誤一鍵清除／左移</b>：若分數格誤貼入文字出現紅框，上方黃色提醒列會自動出現 <b>「🧹 一鍵清除紅框錯誤格」</b> 與 <b>「⬅️ 清除紅框並將右側成績往左移回 1 欄」</b> 急救按鈕，點一下瞬間修復。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== UNIT 7 ==================== -->
+    <section class="unit-card" id="unit-7">
+      <div class="unit-header">
+        <span class="unit-tag">單元七</span>
+        <h3>🪪 原住民「原」分年級及格標準 &amp;「扣考」自動歸零</h3>
+      </div>
+
+      <h4>1. 原住民學生「<code>原</code>」註記與各年級及格／補考門檻</h4>
+      <p>在學生列的<b>「身分註記」</b>下拉選單選擇<b>「<code>原</code>」</b>後，系統會依據上方設定的<b>「年級」</b>，自動對該生套用專屬及格與補考標準（包含表格紅橘色預警、上方及格率統計、邊緣待救名單皆全自動連動）：</p>
+
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>學生身分別</th>
+            <th>適用年級</th>
+            <th>及格標準</th>
+            <th>可補考區間</th>
+            <th>未達補考底線</th>
+            <th>邊緣待救區間（差1~5分）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>原住民（標註「<code>原</code>」）</b></td>
+            <td><b>一年級</b></td>
+            <td><b style="color:var(--success);">40 分及格</b></td>
+            <td>30 ~ 39 分</td>
+            <td>&lt; 30 分</td>
+            <td>35 ~ 39 分（一鍵救至 40）</td>
+          </tr>
+          <tr>
+            <td><b>原住民（標註「<code>原</code>」）</b></td>
+            <td><b>二年級</b></td>
+            <td><b style="color:var(--success);">50 分及格</b></td>
+            <td>40 ~ 49 分</td>
+            <td>&lt; 40 分</td>
+            <td>45 ~ 49 分（一鍵救至 50）</td>
+          </tr>
+          <tr>
+            <td><b>原住民（標註「<code>原</code>」）</b></td>
+            <td><b>三年級</b></td>
+            <td><b style="color:var(--success);">60 分及格</b></td>
+            <td>40 ~ 59 分</td>
+            <td>&lt; 40 分</td>
+            <td>55 ~ 59 分（一鍵救至 60）</td>
+          </tr>
+          <tr>
+            <td><b>一般生（身分空白）</b></td>
+            <td><b>一、二、三年級</b></td>
+            <td><b style="color:var(--success);">60 分及格</b></td>
+            <td>40 ~ 59 分</td>
+            <td>&lt; 40 分</td>
+            <td>55 ~ 59 分（一鍵救至 60）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>2. 備註欄「<code>扣考</code>」自動將總成績標註為 <code>0</code> 分</h4>
+      <ul>
+        <li>在學生列最右側的<b>「備註」</b>下拉選單可選擇<b>「（空白）」</b>、<b>「<code>扣考</code>」</b>（或點「自訂...」輸入其他備註文字）。</li>
+        <li>當選擇<b>「<code>扣考</code>」</b>時：
+          <ol>
+            <li>該生<b>「學期成績／學期總分」會自動鎖定標註為 <code>0</code> 分</b>（列印紙本、PDF 與匯出 Excel 皆輸出 <code>0</code> 分與備註 <code>扣考</code>）。</li>
+            <li>扣考生的 <code>0</code> 分<b>照常列入全班總平均與不及格（未達補考/扣考）人數母數</b>計算。</li>
+            <li>該生前面已輸入的平時、實作、期中考分數<b>完整保留不會被刪除</b>；若將備註改回「空白」，總成績會立即恢復原本算出的分數。</li>
+            <li>執行全班批次調分或邊緣救濟時，系統會自動跳過扣考生，不會誤把扣考生加分。</li>
+          </ol>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ==================== UNIT 8 ==================== -->
+    <section class="unit-card" id="unit-8">
+      <div class="unit-header">
+        <span class="unit-tag">單元八</span>
+        <h3>🪄 期末學期總成績微調（自動回推）與邊緣救濟</h3>
+      </div>
+      <p>期末結算時，若老師想將差一點及格的學生微調拉升（例如 <code>58 ➔ 60</code> 分，或一年級原住民 <code>38 ➔ 40</code> 分），若只單改最後總分，紙本前面三大項加權小計加起來會跟總分對不攏。因此本系統內建<b>「自動回推平時／職業道德分數」</b>功能！</p>
+
+      <div class="steps-grid">
+        <div class="step-box">
+          <span class="step-num">單一學生微調</span>
+          <strong>直接點擊該生「學期成績」格</strong>
+          <span>點一下該生的總成績數字 ➔ 點 <span class="ui-btn purple">設為 60/50/40 (及格)</span> 或輸入目標總分 ➔ 系統會自動試算並微調「職業道德（實習）」或「作業平時（學科）」的整數分數，讓<b>三大項加權小計相加四捨五入後 100% 吻合目標總分</b>！</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">全班邊緣救濟</span>
+          <strong>點擊上方 <span class="ui-btn">🪄 總分微調 / 邊緣救濟</span></strong>
+          <span>系統會自動篩選出全班「距離個人及格線差 1 ~ 5 分」的所有邊緣學生（自動區分一般生 55~59、高一原 35~39、高二原 45~49），可逐一或全部一鍵回推拉升至及格分！</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">隨時無痛還原</span>
+          <strong>保留微調前原始分數快照</strong>
+          <span>微調過的學生在操作畫面上會顯示淡紫色「<code>回推</code>」小標籤（<b>列印時自動隱藏標籤，版面乾淨</b>）。隨時再點進該格按 <b>「↩ 還原微調前原始分數」</b> 即可一秒恢復原本各欄成績！</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== UNIT 9 ==================== -->
+    <section class="unit-card" id="unit-9">
+      <div class="unit-header">
+        <span class="unit-tag">單元九</span>
+        <h3>🖨️ A4 橫式列印 / 存成 PDF、匯出 Excel 與跨電腦備份</h3>
+      </div>
+
+      <h4>1. 列印前 3 個版面開關（位於統計列右側）</h4>
+      <ul>
+        <li><b>☑ 列印簽章列</b>（預設開啟）：自動於表尾印出「任課教師簽章、科主任簽章、教務處核章、列印日期」。</li>
+        <li><b>☐ 列印隱藏未使用空白欄</b>：
+          <ul>
+            <li><b>不勾選（預設）</b>：100% 完整保留原 Excel 範本的所有空白備用格（實習 37 欄／學科 22 欄）。</li>
+            <li><b>勾選開啟</b>：自動將「未命名且全班皆未填分」的空白備用欄收合隱藏，<b>讓有成績的欄位與字體放大更清晰</b>！</li>
+          </ul>
+        </li>
+        <li><b>☐ 列印標示不及格</b>：不勾選時印出全黑字正式公文格式；勾選後不及格分數在紙本/PDF 上會加上紅字底線標示。</li>
+      </ul>
+
+      <h4>2. A4 橫式列印與另存 PDF 步驟</h4>
+      <ol>
+        <li>可先點上方 <span class="ui-btn">👁️ 預覽版面</span> 在螢幕上確認 A4 橫式實際排版效果。</li>
+        <li>點擊右上角橘色按鈕 <span class="ui-btn amber">🖨️ A4 橫式列印 / PDF</span> 呼叫瀏覽器列印視窗：
+          <ul>
+            <li><b>印表機／目的地</b>：直接選實體印表機，或選<b>「另存為 PDF（Save as PDF）」</b>。</li>
+            <li><b>版面配置</b>：確認為<b>「橫向（Landscape）」</b>、紙張大小為<b>「A4」</b>、縮放比例維持「預設（100%）」，整張 37 欄成績表就會精準滿版印在 A4 橫式一頁寬度內！（若班級人數超過一頁，第 2 頁會自動重複完整表頭）。</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h4>3. 複製總成績至校務系統、匯出 Excel 與專案備份</h4>
+      <ul>
+        <li><span class="ui-btn light">📋 複製總成績清單</span>（表格左下方）：一鍵複製「座號、學號、姓名、學期成績」，方便貼在旁邊對照輸入學校校務行政系統。</li>
+        <li><span class="ui-btn">📤 匯出本表 Excel</span> / <span class="ui-btn">📚 匯出全部 Excel</span>：直接產生標準 <code>.xlsx</code> 檔，內含完整框線、A4 橫式列印設定，以及真正的 Excel <code>AVERAGE</code>、<code>ROUND</code> 與 <code>扣考</code> 動態公式！</li>
+        <li><span class="ui-btn">💾 備份專案</span> / <span class="ui-btn">📂 載入備份</span>：將目前所有分頁打包下載成單一 <code>.json</code> 備份檔，可存於雲端硬碟或隨身碟，換任何電腦載入就能 100% 原貌接續編輯。</li>
+      </ul>
+    </section>
+
+    <!-- ==================== UNIT 10 ==================== -->
+    <section class="unit-card" id="unit-10">
+      <div class="unit-header">
+        <span class="unit-tag">單元十</span>
+        <h3>❓ 常見問題 Q&amp;A（疑難排解速查）</h3>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q1：我在學校辦公室電腦打了一半，回家打開同一個網址怎麼是空白的？</div>
+        <div class="qa-a">為保護學生個資，資料只存在您辦公室那台電腦的瀏覽器裡，不會自動上傳雲端。只要在辦公室電腦點上方 <b>「💾 備份專案」</b> 把 <code>.json</code> 檔存進雲端硬碟或 LINE 傳給自己，回家打開網址點 <b>「📂 載入備份」</b> 選該檔案，所有分頁與成績就會一秒出現！</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q2：我不小心貼錯整欄成績，或誤刪了某位學生列怎麼辦？</div>
+        <div class="qa-a">直接點最上方深藍工具列左邊亮黃色的 <b>「↩ 復原」</b> 按鈕（或按鍵盤 <kbd>Ctrl</kbd>+<kbd>Z</kbd>），最多可連續往回退 15 步！</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q3：我從另一個 Excel 複製成績貼上，但班級學號有跳號（例如 01 跳 05），怕順序對歪怎麼辦？</div>
+        <div class="qa-a">請在外部 Excel <b>把「姓名（或學號）＋ 分數」兩欄一起複製</b>，然後點本表該欄名稱下的 <b>「⚡」</b> 按鈕貼入。系統會自動認人對號入座，不管有沒有跳號或順序亂掉都不會貼錯人！</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q4：實習成績冊有 37 欄，列印成 A4 紙時想讓字體再更大一點可以嗎？</div>
+        <div class="qa-a">可以！只要勾選統計列右側的 <b>「☑ 列印隱藏未使用空白欄」</b>，系統在列印時就會自動把沒用到的空白備用格收起來，實作與報告欄位的寬度與字體就會明顯放大。</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q5：為什麼某位原住民同學考 42 分，系統沒有把他標示為不及格？</div>
+        <div class="qa-a">請看上方資訊列的「年級」設定：若該班為<b>一年級</b>，原住民（標註「<code>原</code>」）依規定 <b>40 分即及格</b>（二年級為 50 分及格、三年級為 60 分及格）。若該班實際上是二或三年級，將上方「年級」改為二或三年級就會立即重新判定。</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q6：已經匯出成 Excel (.xlsx) 檔了，下次要繼續改成績，可以載入 .xlsx 還是要載入 .json？</div>
+        <div class="qa-a">若要「完整還原所有分頁、原住民年級設定與微調前快照紀錄」繼續在網頁編輯，請使用 <b>「💾 備份專案 (.json)」</b> 與 <b>「📂 載入備份」</b> 最完整；匯出的 <code>.xlsx</code> 則是方便繳交教務處電子檔或在 Microsoft Excel 中開啟使用。</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Keyword live filter across the 10 manual units
+  function filterManualUnits(query) {
+    const q = String(query || '').trim().toLowerCase();
+    const clearBtn = document.getElementById('searchClearBtn');
+    clearBtn.style.display = q ? 'block' : 'none';
+
+    const cards = document.querySelectorAll('.unit-card');
+    const tocLinks = document.querySelectorAll('.toc-link');
+    let visibleCount = 0;
+
+    cards.forEach((card, idx) => {
+      const match = !q || card.textContent.toLowerCase().includes(q);
+      card.style.display = match ? 'block' : 'none';
+      if (tocLinks[idx]) tocLinks[idx].style.display = match ? 'flex' : 'none';
+      if (match) visibleCount++;
+    });
+
+    document.getElementById('noMatchBox').style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+
+  function clearManualSearch() {
+    const inp = document.getElementById('manualSearchInput');
+    inp.value = '';
+    filterManualUnits('');
+    inp.focus();
+  }
+
+  // Scroll-Spy: highlight active TOC item while scrolling
+  const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+  const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+  function updateActiveTocOnScroll() {
+    const scrollPos = window.scrollY + 120;
+    let currentId = sections[0]?.id;
+    for (const sec of sections) {
+      if (sec.style.display === 'none') continue;
+      if (sec.offsetTop <= scrollPos) {
+        currentId = sec.id;
+      }
+    }
+    tocLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
+    });
+  }
+
+  window.addEventListener('scroll', updateActiveTocOnScroll, { passive: true });
+  updateActiveTocOnScroll();
+</script>
+</body>
+</html>
