@@ -517,6 +517,191 @@
     color: var(--muted);
   }
 
+  /* ===== Annotated Screenshot Figures & Lightbox ===== */
+  .manual-fig {
+    margin: 16px 0 18px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .manual-fig-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    flex-wrap: wrap;
+  }
+  .manual-fig-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .manual-fig-badge {
+    display: inline-block;
+    background: #1e3a8a;
+    color: #ffffff !important;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .manual-fig-zoom-btn {
+    background: #eff6ff;
+    color: #1e3a8a !important;
+    border: 1px solid #60a5fa;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+  }
+  .manual-fig-zoom-btn:hover {
+    background: #dbeafe;
+  }
+  .manual-fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #ffffff;
+    cursor: zoom-in;
+    transition: filter 0.15s ease;
+  }
+  .manual-fig img:hover {
+    filter: brightness(0.985);
+  }
+  .manual-fig figcaption {
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: #1e293b;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    line-height: 1.65;
+  }
+  .fig-step-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 99px;
+    background: #dc2626;
+    color: #ffffff !important;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 0 3px 0 6px;
+    vertical-align: text-bottom;
+  }
+  .fig-step-dot:first-child {
+    margin-left: 0;
+  }
+
+  /* Full-screen Click-to-Zoom Lightbox */
+  .img-lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.9);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .img-lightbox.open {
+    display: flex;
+  }
+  .lightbox-topbar {
+    width: 100%;
+    max-width: 1540px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    color: #ffffff;
+    flex-wrap: wrap;
+  }
+  .lightbox-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .lightbox-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lightbox-btn {
+    background: #ffffff;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 6px 13px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .lightbox-btn:hover {
+    background: #eff6ff;
+    border-color: #60a5fa;
+  }
+  .lightbox-btn:focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 2px;
+  }
+  .lightbox-btn-close {
+    background: #fee2e2;
+    color: #991b1b !important;
+    border-color: #f87171;
+  }
+  .lightbox-btn-close:hover {
+    background: #fecaca;
+  }
+  .lightbox-stage {
+    max-width: 96vw;
+    max-height: 82vh;
+    overflow: auto;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 2px solid #475569;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  }
+  .lightbox-stage img {
+    display: block;
+    max-width: 95vw;
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    cursor: zoom-in;
+  }
+  .lightbox-stage.actual-size img {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+  }
+  .lightbox-caption {
+    max-width: 1540px;
+    margin-top: 9px;
+    font-size: 13.5px;
+    color: #e2e8f0;
+    text-align: center;
+  }
+
   /* Responsive: when teacher puts manual in a narrow side-by-side window (<920px) */
   @media (max-width: 920px) {
     .layout {
@@ -538,7 +723,7 @@
   }
 
   @media print {
-    .sidebar, .mobile-topbar, .quick-jump-chips {
+    .sidebar, .mobile-topbar, .quick-jump-chips, .img-lightbox, .manual-fig-zoom-btn {
       display: none !important;
     }
     body {
@@ -551,8 +736,12 @@
     }
     .unit-card {
       box-shadow: none;
-      break-inside: avoid;
       margin-bottom: 14pt;
+    }
+    .manual-fig {
+      box-shadow: none;
+      break-inside: avoid;
+      border-color: #94a3b8;
     }
   }
 </style>
@@ -562,7 +751,7 @@
 <!-- Responsive Top Bar for Half-Screen Side-by-Side Viewing -->
 <div class="mobile-topbar">
   <strong style="white-space:nowrap;font-size:14px;">📖 操作手冊目錄：</strong>
-  <select class="mobile-toc-select" onchange="if(this.value) location.hash = this.value;">
+  <select class="mobile-toc-select" onchange="handleMobileTocChange(this.value)">
     <option value="#unit-1">單元一：快速上手與本機隱私須知</option>
     <option value="#unit-2">單元二：建立班級課程與多分頁管理</option>
     <option value="#unit-3">單元三：匯入學生名單與座號轉換</option>
@@ -639,6 +828,23 @@
       </div>
       <p>本系統專為<b>國立臺東專科學校附設高職部</b>課程設計，完整內建<b>「實習成績冊（37 欄）」</b>與<b>「學科成績冊（22 欄）」</b>兩種標準格式，免安裝任何軟體，打開網頁即可使用。</p>
 
+      <figure class="manual-fig" id="fig-01">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 1</span>全系統 7 大功能按鈕位置總覽地圖</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-01')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig01_overview.png" width="1660" height="900" alt="全系統7大功能按鈕位置總覽圖" onclick="openFigureLightbox('fig-01')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>左上常駐<b>復原／重做鍵</b>
+          <span class="fig-step-dot">2</span><b>匯入名單／批次匯入成績</b>
+          <span class="fig-step-dot">3</span><b>總分微調／邊緣救濟</b>
+          <span class="fig-step-dot">4</span><b>匯出 Excel 與專案備份／載入</b>
+          <span class="fig-step-dot">5</span><b>預覽版面／A4 橫式列印／使用說明</b>
+          <span class="fig-step-dot">6</span><b>學年度、班級、適用年級與科目設定列</b>
+          <span class="fig-step-dot">7</span>底部<b>多班級／多課程工作表分頁列</b>。
+        </figcaption>
+      </figure>
+
       <div class="callout callout-privacy">
         <strong>🔒 您的學生名單與成績存在哪裡？會不會被別人看到？</strong>
         <ul style="margin:6px 0 0;">
@@ -711,6 +917,20 @@
         </tbody>
       </table>
       <p style="font-size:13.5px;color:var(--muted);">💡 小技巧：在底部任一分頁籤上<b>連點兩下（或點 ✎ 圖示）</b>可自訂分頁名稱；點 <b>✕</b> 可刪除不需要的分頁。</p>
+
+      <figure class="manual-fig" id="fig-02">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 2</span>左下角新增工作表與「複製同班學生名單」操作步驟</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-02')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig02_new_sheet.png" width="1660" height="900" loading="lazy" alt="新增或複製工作表操作步驟圖" onclick="openFigureLightbox('fig-02')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>點畫面左下角藍色「<b>＋ 新增工作表 / 複製班級課程</b>」
+          <span class="fig-step-dot">2</span>下拉選擇建立空白表，或直接複製同班學生名單／同課欄位
+          <span class="fig-step-dot">3</span>填寫班級、適用年級與新科目名稱
+          <span class="fig-step-dot">4</span>點「<b>建立工作表</b>」立即完成。
+        </figcaption>
+      </figure>
     </section>
 
     <!-- ==================== UNIT 3 ==================== -->
@@ -744,6 +964,21 @@
         <li><b>特殊轉復學生座號微調</b>：若班上有轉學生或跨班重修生，學號末兩碼與班上實際座號不同，您仍可直接在表格的「座號」格手動修改，系統會記住您的手動設定，不會被覆蓋。</li>
         <li><b>原住民身分自動識別</b>：若匯入名單中帶有「原住民、山地原住民、平地原住民」等字樣，匯入時會自動正規化標註為<b>「<code>原</code>」</b>。</li>
       </ul>
+
+      <figure class="manual-fig" id="fig-03">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 3</span>匯入學生名單與自動擷取學號末兩碼轉座號步驟</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-03')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig03_import_roster.png" width="1660" height="900" loading="lazy" alt="匯入學生名單與自動擷取座號操作步驟圖" onclick="openFigureLightbox('fig-03')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>點上方「<b>匯入學生名單</b>」
+          <span class="fig-step-dot">2</span>可選取 Excel/CSV 檔案或從其他分頁帶入
+          <span class="fig-step-dot">3</span>或直接從 Excel 複製「學號＋姓名」貼入文字框
+          <span class="fig-step-dot">4</span>下方即時預覽自動轉出的<b>末兩碼座號</b>與<b>原住民「原」註記</b>
+          <span class="fig-step-dot">5</span>點「<b>確認匯入名單</b>」完成。
+        </figcaption>
+      </figure>
     </section>
 
     <!-- ==================== UNIT 4 ==================== -->
@@ -764,6 +999,21 @@
         <li><b>配分總和 100% 防呆</b>：若三大項加總不等於 <code>100%</code>，畫面會立即跳出黃色警示提醒檢查。</li>
         <li><b>實習報告 10% 提醒</b>：實習成績冊表頭規範「實習報告不得少於總成績 10%」。當「實習技能」區有登錄成績時，系統會自動計算名稱含「<code>報告</code>」欄位的有效權重；若低於 10% 會顯示藍色溫馨提示供您參考（不會阻擋列印）。</li>
       </ul>
+
+      <figure class="manual-fig" id="fig-04">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 4</span>微調配分比例、自訂欄位名稱、小閃電與「缺／免／休」位置特寫</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-04')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig04_custom_cols.png" width="1660" height="425" loading="lazy" alt="表頭配分、自訂欄位名稱與缺免休位置圖" onclick="openFigureLightbox('fig-04')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>點百分比框微調大項配分
+          <span class="fig-step-dot">2</span>直接點欄位文字即可改名（如改為「冷媒充填」）
+          <span class="fig-step-dot">3</span>點欄位下方小閃電開啟單欄貼上／快速填分
+          <span class="fig-step-dot">4</span>格內打「<code>缺</code>」（0 分計）或「<code>免</code>」（不計分母）
+          <span class="fig-step-dot">5</span>最右側點「<code>休</code>」標記休轉學不列入班級統計。
+        </figcaption>
+      </figure>
     </section>
 
     <!-- ==================== UNIT 5 ==================== -->
@@ -809,7 +1059,7 @@
       </table>
 
       <h4>3. 整欄快速填基底分與統一加減分</h4>
-      <p>像「出缺席、態度、安全觀念」這類全班大多數同分、僅少數同學加減的項目：點擊該欄名稱下方的 <span class="ui-btn light">⚡</span> 小閃電鈕 ➔ 切換到<b>「⚡ 整欄填基底分 / 加減分 / 清空」</b>分頁，即可一鍵全班預填基底分（如 <code>85</code> 分）或全欄統一 <code>+5</code> 分！</p>
+      <p>像「出缺席、態度、安全觀念」這類全班大多數同分、僅少數同學加減的項目：點擊該欄名稱下方的 <span class="ui-btn light">⚡</span> 小閃電鈕（位置請見上方 <a href="#fig-04" style="color:var(--accent);font-weight:700;">實機圖解 4 標示 ③</a>）➔ 切換到<b>「⚡ 整欄填基底分 / 加減分 / 清空」</b>分頁，即可一鍵全班預填基底分（如 <code>85</code> 分）或全欄統一 <code>+5</code> 分！</p>
     </section>
 
     <!-- ==================== UNIT 6 ==================== -->
@@ -850,6 +1100,36 @@
           <li><b>紅框錯誤一鍵清除／左移</b>：若分數格誤貼入文字出現紅框，上方黃色提醒列會自動出現 <b>「🧹 一鍵清除紅框錯誤格」</b> 與 <b>「⬅️ 清除紅框並將右側成績往左移回 1 欄」</b> 急救按鈕，點一下瞬間修復。</li>
         </ul>
       </div>
+
+      <figure class="manual-fig" id="fig-05">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 5</span>方式 ②：點單欄小閃電「⚡」智慧認人對位貼上與並排預覽</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-05')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig05_single_col_paste.png" width="1660" height="900" loading="lazy" alt="單欄智慧認人對位貼上操作步驟圖" onclick="openFigureLightbox('fig-05')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>點欄位小閃電後選擇「貼上／上傳本欄成績」分頁
+          <span class="fig-step-dot">2</span>貼上「姓名（或學號）＋分數」或純分數（亦可上傳檔案）
+          <span class="fig-step-dot">3</span>未出現在名單的缺考同學可選自動填「<code>缺</code>」
+          <span class="fig-step-dot">4</span>預覽表自動認人對位（不怕跳號亂序）
+          <span class="fig-step-dot">5</span>確認無誤點「<b>確認寫入本欄成績</b>」。
+        </figcaption>
+      </figure>
+
+      <figure class="manual-fig" id="fig-06">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 6</span>方式 ③：上方「批次匯入成績」多欄對應 ＆ 左上角常駐「復原鍵」位置</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-06')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig06_batch_and_undo.png" width="1660" height="900" loading="lazy" alt="多欄批次匯入成績與左上角常駐復原鍵位置圖" onclick="openFigureLightbox('fig-06')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>貼錯隨時點左上角亮黃色常駐「<b>↩ 復原 (Ctrl+Z)</b>」退回
+          <span class="fig-step-dot">2</span>點上方「<b>批次匯入成績</b>」上傳外部 Excel/CSV 或貼上多欄表格
+          <span class="fig-step-dot">3</span>勾選自動將空白備用欄命名為外部欄名
+          <span class="fig-step-dot">4</span>下拉指定外部各欄要匯入本表哪一欄
+          <span class="fig-step-dot">5</span>點「<b>確認批次匯入成績</b>」一次寫入多欄。
+        </figcaption>
+      </figure>
     </section>
 
     <!-- ==================== UNIT 7 ==================== -->
@@ -921,6 +1201,20 @@
           </ol>
         </li>
       </ul>
+
+      <figure class="manual-fig" id="fig-07">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 7</span>原住民「原」分年級及格判定 ＆ 備註「扣考」自動鎖定 0 分位置</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-07')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig07_indigenous_and_ban.png" width="1660" height="572" loading="lazy" alt="原住民身分註記與扣考自動歸零操作位置圖" onclick="openFigureLightbox('fig-07')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>確認上方資訊列的「<b>年級</b>」（高一原 40／高二原 50／高三原 60 及格）
+          <span class="fig-step-dot">2</span>學生「身分註記」選「<b>原</b>」
+          <span class="fig-step-dot">3</span>高一原住民考 45 分即自動判定及格（黑字不亮預警）
+          <span class="fig-step-dot">4</span>最右「備註」欄選「<b>扣考</b>」，總成績自動鎖定為 <b>0 分</b>並列入統計。
+        </figcaption>
+      </figure>
     </section>
 
     <!-- ==================== UNIT 8 ==================== -->
@@ -948,6 +1242,21 @@
           <span>微調過的學生在操作畫面上會顯示淡紫色「<code>回推</code>」小標籤（<b>列印時自動隱藏標籤，版面乾淨</b>）。隨時再點進該格按 <b>「↩ 還原微調前原始分數」</b> 即可一秒恢復原本各欄成績！</span>
         </div>
       </div>
+
+      <figure class="manual-fig" id="fig-08">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 8</span>點擊學生「學期成績」格開啟自動回推微調與邊緣救濟步驟</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-08')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig08_backcalc_adjust.png" width="1660" height="900" loading="lazy" alt="學期總成績自動回推微調操作步驟圖" onclick="openFigureLightbox('fig-08')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>直接點擊任一學生的「<b>學期成績</b>」格開啟微調視窗
+          <span class="fig-step-dot">2</span>或點上方按鈕開啟全班「<b>邊緣救濟</b>」清單
+          <span class="fig-step-dot">3</span>點「<b>設為及格分</b>」或輸入目標總分
+          <span class="fig-step-dot">4</span>系統自動反推平時／職業道德整數分（紙本小計相加 100% 吻合）
+          <span class="fig-step-dot">5</span>點「<b>套用微調</b>」完成。
+        </figcaption>
+      </figure>
     </section>
 
     <!-- ==================== UNIT 9 ==================== -->
@@ -986,6 +1295,21 @@
         <li><span class="ui-btn">📤 匯出本表 Excel</span> / <span class="ui-btn">📚 匯出全部 Excel</span>：直接產生標準 <code>.xlsx</code> 檔，內含完整框線、A4 橫式列印設定，以及真正的 Excel <code>AVERAGE</code>、<code>ROUND</code> 與 <code>扣考</code> 動態公式！</li>
         <li><span class="ui-btn">💾 備份專案</span> / <span class="ui-btn">📂 載入備份</span>：將目前所有分頁打包下載成單一 <code>.json</code> 備份檔，可存於雲端硬碟或隨身碟，換任何電腦載入就能 100% 原貌接續編輯。</li>
       </ul>
+
+      <figure class="manual-fig" id="fig-09">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 9</span>列印前 3 個版面開關與 A4 橫式滿版簽章預覽效果</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-09')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig09_print_a4.png" width="1660" height="1136" loading="lazy" alt="A4橫式列印開關與預覽簽章效果圖" onclick="openFigureLightbox('fig-09')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>列印前在統計列右側勾選：<b>列印簽章列／隱藏未使用空白欄（放大字體）／標示不及格</b>
+          <span class="fig-step-dot">2</span>點「<b>預覽版面</b>」在螢幕檢視實際排版
+          <span class="fig-step-dot">3</span>或直接點橘色「<b>A4 橫式列印 / PDF</b>」
+          <span class="fig-step-dot">4</span>預覽模式右上角可一鍵列印或返回編輯
+          <span class="fig-step-dot">5</span>表尾自動印出教師、科主任、教務處核章欄。
+        </figcaption>
+      </figure>
     </section>
 
     <!-- ==================== UNIT 10 ==================== -->
@@ -1028,7 +1352,134 @@
   </main>
 </div>
 
+<!-- Click-to-Zoom Full-Screen Image Lightbox -->
+<div class="img-lightbox" id="imgLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" onclick="handleLightboxBackdropClick(event)">
+  <div class="lightbox-topbar">
+    <div class="lightbox-title" id="lightboxTitle">實機圖解放大檢視</div>
+    <div class="lightbox-actions">
+      <button type="button" class="lightbox-btn" id="lightboxZoomModeBtn" onclick="toggleLightboxActualSize()">🔎 切換 100% 原始尺寸</button>
+      <button type="button" class="lightbox-btn lightbox-btn-close" id="lightboxCloseBtn" onclick="closeFigureLightbox()">✕ 關閉放大圖 (Esc)</button>
+    </div>
+  </div>
+  <div class="lightbox-stage" id="lightboxStage">
+    <img id="lightboxImg" src="" alt="" onclick="toggleLightboxActualSize()">
+  </div>
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
 <script>
+  // Click-to-zoom Lightbox controller (with focus restore, Tab trap & naturalWidth sizing)
+  let lastFocusedBeforeLightbox = null;
+  let savedBodyOverflow = '';
+
+  function openFigureLightbox(figId) {
+    const fig = document.getElementById(figId);
+    if (!fig) return;
+    const img = fig.querySelector('img');
+    const titleEl = fig.querySelector('.manual-fig-title');
+    const capEl = fig.querySelector('figcaption');
+    if (!img) return;
+
+    const lb = document.getElementById('imgLightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    const lbStage = document.getElementById('lightboxStage');
+    const lbBtn = document.getElementById('lightboxZoomModeBtn');
+    const closeBtn = document.getElementById('lightboxCloseBtn');
+
+    if (!lb.classList.contains('open')) {
+      lastFocusedBeforeLightbox = document.activeElement;
+      savedBodyOverflow = document.body.style.overflow;
+    }
+
+    lbImg.src = img.getAttribute('src');
+    lbImg.alt = img.getAttribute('alt') || '';
+    lbImg.style.width = '';
+
+    const badgeEl = fig.querySelector('.manual-fig-badge');
+    const badgeTxt = badgeEl ? badgeEl.textContent.trim() : '';
+    let rawTitle = titleEl ? titleEl.textContent.trim() : '實機圖解放大檢視';
+    if (badgeTxt && rawTitle.startsWith(badgeTxt)) {
+      rawTitle = badgeTxt + '｜' + rawTitle.slice(badgeTxt.length).trim();
+    }
+    document.getElementById('lightboxTitle').textContent = rawTitle;
+
+    const lbCap = document.getElementById('lightboxCaption');
+    lbCap.replaceChildren();
+    if (capEl) {
+      capEl.childNodes.forEach(node => {
+        if (node.nodeType === Node.ELEMENT_NODE && node.classList.contains('fig-step-dot')) {
+          const dot = document.createElement('span');
+          dot.className = 'fig-step-dot';
+          dot.textContent = node.textContent.trim();
+          lbCap.appendChild(dot);
+        } else {
+          const txt = (node.textContent || '').replace(/\s+/g, ' ');
+          if (txt) lbCap.appendChild(document.createTextNode(txt));
+        }
+      });
+    }
+    lbStage.classList.remove('actual-size');
+    lbBtn.textContent = '🔎 切換 100% 原始尺寸';
+
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function toggleLightboxActualSize() {
+    const lbStage = document.getElementById('lightboxStage');
+    const lbImg = document.getElementById('lightboxImg');
+    const lbBtn = document.getElementById('lightboxZoomModeBtn');
+    const isActual = lbStage.classList.toggle('actual-size');
+    if (isActual) {
+      const natW = lbImg.naturalWidth || parseInt(lbImg.getAttribute('width') || '0', 10);
+      lbImg.style.width = natW > 0 ? (natW + 'px') : 'auto';
+    } else {
+      lbImg.style.width = '';
+    }
+    lbBtn.textContent = isActual ? '🗕 縮放至視窗大小' : '🔎 切換 100% 原始尺寸';
+  }
+
+  function closeFigureLightbox() {
+    const lb = document.getElementById('imgLightbox');
+    if (!lb.classList.contains('open')) return;
+    lb.classList.remove('open');
+    document.getElementById('lightboxImg').style.width = '';
+    document.body.style.overflow = savedBodyOverflow;
+    if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === 'function') {
+      lastFocusedBeforeLightbox.focus();
+    }
+    lastFocusedBeforeLightbox = null;
+  }
+
+  function handleLightboxBackdropClick(e) {
+    if (e.target && e.target.id === 'imgLightbox') {
+      closeFigureLightbox();
+    }
+  }
+
+  document.addEventListener('keydown', function(e) {
+    const lb = document.getElementById('imgLightbox');
+    if (!lb || !lb.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeFigureLightbox();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = Array.from(lb.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
   // Keyword live filter across the 10 manual units
   function filterManualUnits(query) {
     const q = String(query || '').trim().toLowerCase();
@@ -1055,6 +1506,41 @@
     filterManualUnits('');
     inp.focus();
   }
+
+  // Ensure any hash jump (e.g. #fig-04, quick-jump chips, or mobile select) works even when a search filter hid the target unit
+  function ensureAnchorTargetVisible(hash) {
+    if (!hash || !hash.startsWith('#') || hash.length < 2) return;
+    let target = null;
+    try {
+      target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    } catch (_) {
+      target = document.getElementById(hash.slice(1));
+    }
+    if (!target) return;
+    const unitCard = target.closest('.unit-card');
+    if (unitCard && unitCard.style.display === 'none') {
+      const inp = document.getElementById('manualSearchInput');
+      if (inp) inp.value = '';
+      filterManualUnits('');
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    const link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    ensureAnchorTargetVisible(hash);
+  });
+
+  function handleMobileTocChange(hash) {
+    if (!hash) return;
+    ensureAnchorTargetVisible(hash);
+    location.hash = hash;
+  }
+
+  window.addEventListener('hashchange', function() {
+    ensureAnchorTargetVisible(location.hash);
+  });
 
   // Scroll-Spy: highlight active TOC item while scrolling
   const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
