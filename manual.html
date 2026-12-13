@@ -1289,9 +1289,15 @@
         </li>
       </ol>
 
-      <h4>3. 複製總成績至校務系統、匯出 Excel 與專案備份</h4>
+      <h4>3. 複製純分數到校務系統、匯出 Excel 與專案備份</h4>
       <ul>
-        <li><span class="ui-btn light">📋 複製總成績清單</span>（表格左下方）：一鍵複製「座號、學號、姓名、學期成績」，方便貼在旁邊對照輸入學校校務行政系統。</li>
+        <li><span class="ui-btn light">📋 複製成績到校務系統</span>（表格左下方）：專為校務系統貼上設計，點開後可逐項一鍵複製<b>純分數（不含表頭、學號與姓名，一行一位學生）</b>：
+          <ul>
+            <li><b>學科成績冊</b>提供：<code>第1次期中考</code>、<code>第2次期中考</code>、<code>期末考</code>、<code>學期總成績</code>；<b>實習成績冊</b>提供：<code>期中測驗</code>、<code>期末測驗</code>、<code>學期總成績</code>（另有「其他欄位」下拉選單可挑選已命名或已有成績的欄位）。</li>
+            <li><b>自動略過「休」學生</b>：已標記休學／轉出的學生會自動跳過不複製；貼上前請先透過視窗內的核對預覽表（座號、學號、姓名僅供核對不複製）確認人數與順序是否與校務系統一致。</li>
+            <li><b>缺考代碼、排序與防呆</b>：可切換「依學號／座號／目前表格順序」，並設定缺考「<code>缺</code>」要輸出空白、<code>0</code> 或校務系統專用缺考代碼（設定會自動記住）；扣考生於「學期總成績」一律輸出 <code>0</code>。若有紅框錯誤格或全欄空白會自動攔截提醒；若瀏覽器不允許自動寫入剪貼簿，可直接在下方文字框按 <kbd>Ctrl</kbd>+<kbd>A</kbd>、<kbd>Ctrl</kbd>+<kbd>C</kbd> 手動複製。</li>
+          </ul>
+        </li>
         <li><span class="ui-btn">📤 匯出本表 Excel</span> / <span class="ui-btn">📚 匯出全部 Excel</span>：直接產生標準 <code>.xlsx</code> 檔，內含完整框線、A4 橫式列印設定，以及真正的 Excel <code>AVERAGE</code>、<code>ROUND</code> 與 <code>扣考</code> 動態公式！</li>
         <li><span class="ui-btn">💾 備份專案</span> / <span class="ui-btn">📂 載入備份</span>：將目前所有分頁打包下載成單一 <code>.json</code> 備份檔，可存於雲端硬碟或隨身碟，換任何電腦載入就能 100% 原貌接續編輯。</li>
       </ul>

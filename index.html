@@ -927,6 +927,123 @@
     font-size: 13px;
   }
 
+  /* ===== Copy-to-School-Admin-System Modal ===== */
+  .admin-copy-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 9px;
+  }
+  .admin-copy-item {
+    border: 2px solid #93c5fd;
+    background: #eff6ff;
+    color: #1e3a8a;
+    border-radius: 9px;
+    padding: 10px 10px 9px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .admin-copy-item:hover {
+    background: #dbeafe;
+    border-color: #3b82f6;
+  }
+  .admin-copy-item.selected {
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+  }
+  .admin-copy-item.copied {
+    background: #ecfdf5;
+    border-color: #059669;
+    color: #065f46;
+  }
+  .admin-copy-item .aci-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .admin-copy-item .aci-sub {
+    font-size: 11.5px;
+    color: #334155;
+  }
+  .admin-copy-item.copied .aci-sub {
+    color: #065f46;
+    font-weight: 700;
+  }
+  .admin-copy-opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .admin-copy-opts select,
+  .admin-copy-opts input[type="text"] {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .admin-copy-status {
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+  }
+  .admin-copy-status.ok {
+    display: block;
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #065f46;
+  }
+  .admin-copy-status.warn {
+    display: block;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+  }
+  .admin-copy-status.err {
+    display: block;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+  }
+  .admin-copy-preview-wrap {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .admin-copy-preview-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .admin-copy-preview-wrap th,
+  .admin-copy-preview-wrap td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 5px 8px;
+    text-align: center;
+  }
+  .admin-copy-preview-wrap th {
+    background: #f1f5f9;
+    color: #1e293b;
+    position: sticky;
+    top: 0;
+  }
+  .admin-copy-preview-wrap td.acp-val {
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #f8fafc;
+  }
+  .admin-copy-preview-wrap td.acp-blank {
+    background: #fffbeb;
+    color: #92400e;
+    font-weight: 700;
+  }
+
   .radio-cards {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1405,7 +1522,7 @@
         <button class="btn btn-outline btn-sm" onclick="addStudentRows(5)">＋ 新增 5 列</button>
         <button class="btn btn-outline btn-sm" onclick="trimEmptyStudentRows()">🧹 清除尾部空白列</button>
         <button class="btn btn-outline btn-sm" onclick="sortStudentsBySeatOrId()">🔢 依座號 / 學號重新排序</button>
-        <button class="btn btn-outline btn-sm" onclick="copyFinalScoresForAdmin()" title="一鍵複製「學號、姓名、學期總成績」方便貼回校務系統">📋 複製總成績清單</button>
+        <button class="btn btn-outline btn-sm" onclick="openAdminCopyModal()" title="逐項複製期中考、期末考或學期總成績的純分數（不含學號姓名，自動略過休學生），直接貼到校務系統">📋 複製成績到校務系統</button>
       </div>
       <div style="font-size:12px; color:var(--muted);">
         💡 提示：按 <b>Enter</b> 自動跳下一位學生；點擊<b>「學期成績」</b>單格可開啟<b>自動回推平時／職業道德分數</b>；輸入<b>「缺」</b>以 0 分計、<b>「免」</b>不計入平均。
@@ -1428,6 +1545,70 @@
 </nav>
 
 <!-- ================= MODALS ================= -->
+
+<!-- 0. Copy Scores to School Admin System Modal -->
+<div class="modal-backdrop" id="adminCopyModal">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-header">
+      <h3>📋 複製成績到校務系統（只複製純分數）</h3>
+      <button class="modal-close" onclick="closeModal('adminCopyModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px; color:#1e293b; line-height:1.65;">
+        <b>用法：</b>在校務系統選好要登錄的項目 ➔ 回到這裡<b>點下方對應的項目按鈕</b>（點一下就複製）➔ 到校務系統第 1 位學生的成績格按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 貼上。<br>
+        複製內容<b>只有分數，一行一位學生</b>，不含表頭、學號、姓名；標記「休」的學生<b>自動略過</b>。
+      </div>
+
+      <div class="admin-copy-items" id="adminCopyItems"></div>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px;">
+        <span style="font-weight:700; color:#334155;">其他欄位：</span>
+        <select id="adminCopyOtherCol" style="border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:13px; font-family:inherit; max-width:340px;"></select>
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyAdminOtherColumn()">📋 複製此欄</button>
+      </div>
+
+      <div class="admin-copy-opts">
+        <div class="form-row">
+          <label for="adminCopyOrder">學生排列順序（需與校務系統一致）</label>
+          <select id="adminCopyOrder" onchange="onAdminCopyPrefChange()">
+            <option value="id">依學號由小到大（建議）</option>
+            <option value="seat">依座號由小到大</option>
+            <option value="table">依目前表格順序</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="adminCopyAbsentMode">考試欄打「缺」的學生要輸出</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="adminCopyAbsentMode" onchange="onAdminCopyPrefChange()" style="flex:1;">
+              <option value="blank">留空白</option>
+              <option value="zero">填 0</option>
+              <option value="code">校務系統缺考代碼 ➔</option>
+            </select>
+            <input type="text" id="adminCopyAbsentCode" maxlength="10" placeholder="輸入代碼" style="width:96px;" oninput="onAdminCopyPrefChange()">
+          </div>
+        </div>
+      </div>
+      <div style="font-size:12px; color:#475569; margin-top:-4px;">
+        ※ 打「免」的格子輸出空白；學期總成績中「扣考」學生一律輸出 0。設定會自動記住，下次不用重設。
+      </div>
+
+      <div class="admin-copy-status" id="adminCopyStatus" role="status" aria-live="polite"></div>
+
+      <div class="form-row">
+        <label id="adminCopyPreviewLabel">核對預覽（座號、學號、姓名僅供核對，不會被複製）</label>
+        <div class="admin-copy-preview-wrap" id="adminCopyPreview"></div>
+      </div>
+
+      <div class="form-row">
+        <label for="adminCopyOutput">實際複製的內容（若自動複製失敗，可點此框按 Ctrl+A 再按 Ctrl+C）</label>
+        <textarea id="adminCopyOutput" rows="3" readonly style="font-family:Consolas, monospace; font-size:13px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('adminCopyModal')">關閉</button>
+    </div>
+  </div>
+</div>
 
 <!-- 1. Roster Import Modal -->
 <div class="modal-backdrop" id="importModal">
@@ -3821,17 +4002,461 @@ function sortStudentsBySeatOrId() {
   renderAll();
 }
 
-function copyFinalScoresForAdmin() {
-  const sheet = getActiveSheet();
-  const lines = ['座號\t學號\t姓名\t學期成績'];
-  for (const stu of sheet.students) {
-    const g = computeStudentGrades(sheet, stu);
-    if (!isStudentActiveRow(stu, g)) continue;
-    lines.push(`${stu.seatNo}\t${stu.studentId}\t${stu.name}\t${g.finalScore ?? ''}`);
+// =========================================================================
+//   COPY SCORES TO SCHOOL ADMIN SYSTEM (純分數逐項複製，略過休學生)
+// =========================================================================
+const ADMIN_COPY_PREFS_KEY = 'ntc_gradebook_admin_copy_prefs_v1';
+const adminCopyState = {
+  selectedKey: '',
+  copySeq: 0,
+  copiedMeta: {} // `${sheetId}|${itemKey}` -> { time: 'HH:MM:SS', text: string }
+};
+
+function loadAdminCopyPrefs() {
+  const def = { order: 'id', absentMode: 'blank', absentCode: '' };
+  try {
+    const raw = JSON.parse(localStorage.getItem(ADMIN_COPY_PREFS_KEY) || '{}');
+    return {
+      order: ['id', 'seat', 'table'].includes(raw.order) ? raw.order : def.order,
+      absentMode: ['blank', 'zero', 'code'].includes(raw.absentMode) ? raw.absentMode : def.absentMode,
+      absentCode: sanitizeAbsentCode(raw.absentCode)
+    };
+  } catch (_) {
+    return def;
   }
-  navigator.clipboard.writeText(lines.join('\n')).then(() => {
-    alert('已複製「座號、學號、姓名、學期成績」至剪貼簿！可直接貼入 Excel 或對照登錄校務系統。');
+}
+
+function sanitizeAbsentCode(v) {
+  return String(v ?? '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 10);
+}
+
+function isValidAbsentCode(code) {
+  if (!code) return false;
+  if (/^[=+@]/.test(code)) return false;
+  if (code.startsWith('-') && !/^-\d+(\.\d+)?$/.test(code)) return false;
+  return true;
+}
+
+function saveAdminCopyPrefs(prefs) {
+  try {
+    localStorage.setItem(ADMIN_COPY_PREFS_KEY, JSON.stringify(prefs));
+  } catch (_) { /* ignore */ }
+}
+
+function readAdminCopyPrefsFromUI() {
+  return {
+    order: document.getElementById('adminCopyOrder').value,
+    absentMode: document.getElementById('adminCopyAbsentMode').value,
+    absentCode: sanitizeAbsentCode(document.getElementById('adminCopyAbsentCode').value)
+  };
+}
+
+// Find the fixed copy items for the active sheet (exam columns + semester final)
+function getAdminCopyItems(sheet) {
+  const items = [];
+  const findCat = (id, fallbackIdx) => sheet.categories.find(c => c.id === id) || sheet.categories[fallbackIdx];
+
+  if (sheet.type === 'practical') {
+    const know = findCat('cat_know', 2);
+    if (know) {
+      const pick = (kw, fallbackId) =>
+        know.cols.find(c => String(c.name || '').includes(kw)) || know.cols.find(c => c.id === fallbackId);
+      const mid = pick('期中', 'p_k_1');
+      const fin = pick('期末', 'p_k_2');
+      if (mid) items.push({ key: 'col:' + mid.id, kind: 'col', colId: mid.id, title: '期中測驗', sub: `相關知識－${mid.name || '未命名'}` });
+      if (fin && (!mid || fin.id !== mid.id)) items.push({ key: 'col:' + fin.id, kind: 'col', colId: fin.id, title: '期末測驗', sub: `相關知識－${fin.name || '未命名'}` });
+    }
+  } else {
+    const midCat = findCat('cat_mid', 0);
+    const finCat = findCat('cat_fin', 1);
+    if (midCat) {
+      midCat.cols.forEach((col, i) => {
+        items.push({ key: 'col:' + col.id, kind: 'col', colId: col.id, title: `第${i + 1}次期中考`, sub: `期中考－${col.name || String(i + 1)}` });
+      });
+    }
+    if (finCat && finCat.cols[0]) {
+      const col = finCat.cols[0];
+      items.push({ key: 'col:' + col.id, kind: 'col', colId: col.id, title: '期末考', sub: `期末考－${col.name || '成績'}` });
+    }
+  }
+  items.push({ key: 'final', kind: 'final', title: '學期總成績', sub: '扣考自動輸出 0' });
+  return items;
+}
+
+function findColumnLabel(sheet, colId) {
+  for (const cat of sheet.categories) {
+    const col = cat.cols.find(c => c.id === colId);
+    if (col) return `${cat.title}－${col.name || '未命名欄位'}`;
+  }
+  return colId;
+}
+
+// Rows that are sent to the admin system: real student rows, skipping 休 (excluded) students
+function getAdminCopyRows(sheet, order) {
+  const rows = [];
+  let skippedExcluded = 0;
+  sheet.students.forEach((stu, idx) => {
+    const g = computeStudentGrades(sheet, stu);
+    if (!isStudentActiveRow(stu, g)) return;
+    if (stu.excluded) {
+      skippedExcluded++;
+      return;
+    }
+    rows.push({ stu, g, idx });
   });
+
+  const numOr = (v, fb) => {
+    const n = parseInt(String(v ?? '').replace(/\D/g, ''), 10);
+    return Number.isNaN(n) ? fb : n;
+  };
+  if (order === 'id') {
+    rows.sort((a, b) => {
+      const ia = String(a.stu.studentId || '').trim();
+      const ib = String(b.stu.studentId || '').trim();
+      if (ia && ib && ia !== ib) {
+        return ia.localeCompare(ib, 'zh-Hant', { numeric: true });
+      }
+      if (ia && !ib) return -1;
+      if (!ia && ib) return 1;
+      return a.idx - b.idx;
+    });
+  } else if (order === 'seat') {
+    rows.sort((a, b) => {
+      const sa = numOr(a.stu.seatNo, Number.MAX_SAFE_INTEGER);
+      const sb = numOr(b.stu.seatNo, Number.MAX_SAFE_INTEGER);
+      return sa !== sb ? sa - sb : a.idx - b.idx;
+    });
+  }
+  return { rows, skippedExcluded };
+}
+
+// Build the pure value list for one item
+function buildAdminCopyValues(sheet, item, prefs) {
+  const { rows, skippedExcluded } = getAdminCopyRows(sheet, prefs.order);
+  const out = [];
+  let blankCount = 0;
+  let invalidCount = 0;
+  let absentCount = 0;
+  let bannedCount = 0;
+
+  for (const r of rows) {
+    let value = '';
+    let note = '';
+    if (item.kind === 'final') {
+      if (r.g.isBanned) {
+        value = '0';
+        note = '扣考';
+        bannedCount++;
+      } else {
+        let rowInvalidCols = 0;
+        for (const cat of sheet.categories) {
+          for (const col of cat.cols) {
+            const cp = parseCellScore(r.stu.scores[col.id]);
+            if (cp.invalid || cp.kind === 'invalid') rowInvalidCols++;
+          }
+        }
+        if (rowInvalidCols > 0) {
+          invalidCount += rowInvalidCols;
+          note = `有 ${rowInvalidCols} 格紅框錯誤`;
+        } else if (r.g.finalScore !== null && r.g.finalScore !== undefined && r.g.finalScore !== '') {
+          const fn = Number(r.g.finalScore);
+          if (!Number.isFinite(fn) || fn < 0 || fn > 100) {
+            invalidCount++;
+            note = `總分異常：${r.g.finalScore}`;
+          } else {
+            value = String(fn);
+          }
+        }
+      }
+    } else {
+      const raw = r.stu.scores[item.colId];
+      const p = parseCellScore(raw);
+      if (p.invalid || p.kind === 'invalid') {
+        invalidCount++;
+        note = `錯誤：${String(raw ?? '').trim()}`;
+      } else if (p.kind === 'number') {
+        value = String(p.val);
+      } else if (p.kind === 'absent') {
+        absentCount++;
+        note = '缺';
+        if (prefs.absentMode === 'zero') value = '0';
+        else if (prefs.absentMode === 'code') value = prefs.absentCode;
+      } else if (p.kind === 'excused') {
+        note = '免';
+      }
+    }
+    if (value === '') blankCount++;
+    out.push({ seatNo: r.stu.seatNo, studentId: r.stu.studentId, name: r.stu.name, value, note });
+  }
+
+  return {
+    lines: out,
+    text: out.map(o => o.value).join('\n'),
+    skippedExcluded,
+    blankCount,
+    invalidCount,
+    absentCount,
+    bannedCount
+  };
+}
+
+function validateAdminCopyResult(item, prefs, res) {
+  if (item.kind === 'col' && prefs.absentMode === 'code' && res.absentCount > 0) {
+    if (!prefs.absentCode) {
+      return { ok: false, reason: '⚠️ 您選擇「校務系統缺考代碼」但尚未輸入代碼，請先在右上方填入代碼再複製。' };
+    }
+    if (!isValidAbsentCode(prefs.absentCode)) {
+      return { ok: false, reason: '⚠️ 缺考代碼不可使用公式符號開頭（如 =、+、@ 或非數字負號），請修改為校務系統允許的代碼（例如 -1 或 缺考）。' };
+    }
+  }
+  if (res.lines.length === 0) {
+    return { ok: false, reason: '⚠️ 本表沒有可複製的學生資料。' };
+  }
+  if (res.invalidCount > 0) {
+    return { ok: false, reason: `⚠️「${item.title}」偵測到 ${res.invalidCount} 格錯誤內容（紅框格），請先回表格修正後再複製，避免貼到校務系統後錯位或總分有誤。` };
+  }
+  if (res.blankCount === res.lines.length) {
+    return { ok: false, reason: `⚠️「${item.title}」全班都還沒有成績，沒有複製任何內容。` };
+  }
+  return { ok: true, reason: '' };
+}
+
+function openAdminCopyModal() {
+  adminCopyState.copySeq++;
+  const sheet = getActiveSheet();
+  const prefs = loadAdminCopyPrefs();
+  document.getElementById('adminCopyOrder').value = prefs.order;
+  document.getElementById('adminCopyAbsentMode').value = prefs.absentMode;
+  document.getElementById('adminCopyAbsentCode').value = prefs.absentCode;
+
+  const items = getAdminCopyItems(sheet);
+  if (!items.some(it => it.key === adminCopyState.selectedKey)) {
+    adminCopyState.selectedKey = items[0] ? items[0].key : '';
+  }
+
+  // Populate "other column" dropdown: named or used columns
+  const sel = document.getElementById('adminCopyOtherCol');
+  sel.replaceChildren();
+  const usedIds = new Set();
+  sheet.students.forEach(stu => Object.keys(stu.scores || {}).forEach(k => {
+    if (String(stu.scores[k] ?? '').trim() !== '') usedIds.add(k);
+  }));
+  for (const cat of sheet.categories) {
+    for (const col of cat.cols) {
+      if (!String(col.name || '').trim() && !usedIds.has(col.id)) continue;
+      const opt = document.createElement('option');
+      opt.value = col.id;
+      opt.textContent = `${cat.title}－${col.name || '未命名欄位'}`;
+      sel.appendChild(opt);
+    }
+  }
+  if (!sel.options.length) {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = '（目前沒有其他已命名欄位）';
+    sel.appendChild(opt);
+  }
+
+  setAdminCopyStatus('', '');
+  renderAdminCopyItems();
+  renderAdminCopyPreview();
+  openModal('adminCopyModal');
+}
+
+function onAdminCopyPrefChange() {
+  adminCopyState.copySeq++;
+  const sheet = getActiveSheet();
+  const prefs = readAdminCopyPrefsFromUI();
+  document.getElementById('adminCopyAbsentCode').disabled = prefs.absentMode !== 'code';
+  saveAdminCopyPrefs(prefs);
+  const item = getSelectedAdminItem(sheet);
+  const prevMeta = item ? adminCopyState.copiedMeta[`${sheet.id}|${item.key}`] : null;
+  if (item && prevMeta) {
+    const curRes = buildAdminCopyValues(sheet, item, prefs);
+    const curValid = validateAdminCopyResult(item, prefs, curRes).ok;
+    if (!curValid || curRes.text !== prevMeta.text) {
+      setAdminCopyStatus('warn', '⚠️ 設定已變更，下方預覽已更新；剪貼簿仍為舊內容，請重新點選項目按鈕複製。');
+    } else {
+      setAdminCopyStatus('', '');
+    }
+  } else {
+    setAdminCopyStatus('', '');
+  }
+  renderAdminCopyItems();
+  renderAdminCopyPreview();
+}
+
+function renderAdminCopyItems() {
+  const sheet = getActiveSheet();
+  const prefs = readAdminCopyPrefsFromUI();
+  const wrap = document.getElementById('adminCopyItems');
+  wrap.replaceChildren();
+  for (const item of getAdminCopyItems(sheet)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'admin-copy-item';
+    btn.dataset.key = item.key;
+    const meta = adminCopyState.copiedMeta[`${sheet.id}|${item.key}`];
+    const curRes = buildAdminCopyValues(sheet, item, prefs);
+    const curValid = validateAdminCopyResult(item, prefs, curRes).ok;
+    const isFreshCopied = Boolean(meta && curValid && meta.text === curRes.text);
+    if (item.key === adminCopyState.selectedKey) btn.classList.add('selected');
+    if (isFreshCopied) btn.classList.add('copied');
+    const t = document.createElement('span');
+    t.className = 'aci-title';
+    t.textContent = (isFreshCopied ? '✓ ' : '📋 ') + item.title;
+    const s = document.createElement('span');
+    s.className = 'aci-sub';
+    s.textContent = isFreshCopied ? `已複製 (${meta.time})，可再點一次` : `點一下複製｜${item.sub}`;
+    btn.append(t, s);
+    btn.addEventListener('click', () => copyAdminItem(item.key));
+    wrap.appendChild(btn);
+  }
+  document.getElementById('adminCopyAbsentCode').disabled =
+    document.getElementById('adminCopyAbsentMode').value !== 'code';
+}
+
+function getSelectedAdminItem(sheet) {
+  const key = adminCopyState.selectedKey;
+  const fixed = getAdminCopyItems(sheet).find(it => it.key === key);
+  if (fixed) return fixed;
+  if (key.startsWith('col:')) {
+    const colId = key.slice(4);
+    return { key, kind: 'col', colId, title: findColumnLabel(sheet, colId), sub: '' };
+  }
+  return null;
+}
+
+function renderAdminCopyPreview() {
+  const sheet = getActiveSheet();
+  const item = getSelectedAdminItem(sheet);
+  const wrap = document.getElementById('adminCopyPreview');
+  const out = document.getElementById('adminCopyOutput');
+  const label = document.getElementById('adminCopyPreviewLabel');
+  wrap.replaceChildren();
+  if (!item) {
+    out.value = '';
+    return;
+  }
+  const prefs = readAdminCopyPrefsFromUI();
+  const res = buildAdminCopyValues(sheet, item, prefs);
+  out.value = res.text;
+  label.textContent = `核對預覽：「${item.title}」共 ${res.lines.length} 位` +
+    (res.skippedExcluded ? `（已略過休學 ${res.skippedExcluded} 位）` : '') +
+    '｜座號、學號、姓名僅供核對，不會被複製';
+
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const hr = document.createElement('tr');
+  ['第幾行', '座號', '學號', '姓名', '複製的值', '說明'].forEach(h => {
+    const th = document.createElement('th');
+    th.textContent = h;
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+  const tbody = document.createElement('tbody');
+  res.lines.forEach((l, i) => {
+    const tr = document.createElement('tr');
+    const cells = [String(i + 1), l.seatNo || '', l.studentId || '', l.name || '', l.value === '' ? '（空白）' : l.value, l.note];
+    cells.forEach((c, ci) => {
+      const td = document.createElement('td');
+      td.textContent = c;
+      if (ci === 4) td.className = l.value === '' ? 'acp-blank' : 'acp-val';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.append(thead, tbody);
+  wrap.appendChild(table);
+}
+
+function setAdminCopyStatus(kind, msg) {
+  const el = document.getElementById('adminCopyStatus');
+  el.className = 'admin-copy-status' + (kind ? ' ' + kind : '');
+  el.textContent = msg;
+}
+
+function copyAdminOtherColumn() {
+  const colId = document.getElementById('adminCopyOtherCol').value;
+  if (!colId) return;
+  copyAdminItem('col:' + colId);
+}
+
+function copyAdminItem(key) {
+  const sheet = getActiveSheet();
+  adminCopyState.selectedKey = key;
+  const item = getSelectedAdminItem(sheet);
+  renderAdminCopyItems();
+  renderAdminCopyPreview();
+  if (!item) return;
+
+  const prefs = readAdminCopyPrefsFromUI();
+  const res = buildAdminCopyValues(sheet, item, prefs);
+  const validation = validateAdminCopyResult(item, prefs, res);
+  if (!validation.ok) {
+    setAdminCopyStatus('err', validation.reason);
+    return;
+  }
+
+  const mySeq = ++adminCopyState.copySeq;
+  const mySheetId = sheet.id;
+  const myKey = item.key;
+  const myText = res.text;
+  const isStillCurrent = () => {
+    if (mySeq !== adminCopyState.copySeq) return false;
+    const activeNow = getActiveSheet();
+    if (!activeNow || activeNow.id !== mySheetId || adminCopyState.selectedKey !== myKey) return false;
+    const liveItem = getSelectedAdminItem(activeNow);
+    const livePrefs = readAdminCopyPrefsFromUI();
+    const liveRes = liveItem ? buildAdminCopyValues(activeNow, liveItem, livePrefs) : null;
+    return Boolean(liveRes && validateAdminCopyResult(liveItem, livePrefs, liveRes).ok && liveRes.text === myText);
+  };
+
+  writeAdminClipboard(myText, isStillCurrent).then(ok => {
+    if (!isStillCurrent()) return;
+
+    if (ok) {
+      const now = new Date();
+      adminCopyState.copiedMeta[`${mySheetId}|${myKey}`] = {
+        time: [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':'),
+        text: myText
+      };
+      renderAdminCopyItems();
+      const extra = [];
+      if (res.skippedExcluded) extra.push(`已略過休學 ${res.skippedExcluded} 位`);
+      if (res.absentCount) extra.push(`缺考 ${res.absentCount} 位`);
+      if (res.bannedCount) extra.push(`扣考 ${res.bannedCount} 位輸出 0`);
+      const blankMsg = res.blankCount ? `；其中 ${res.blankCount} 位為空白，請到校務系統確認` : '';
+      setAdminCopyStatus(res.blankCount ? 'warn' : 'ok',
+        `✅ 已複製「${item.title}」共 ${res.lines.length} 位學生的分數` +
+        (extra.length ? `（${extra.join('、')}）` : '') + blankMsg +
+        '。請到校務系統第 1 位學生的成績格按 Ctrl+V 貼上。');
+    } else {
+      const out = document.getElementById('adminCopyOutput');
+      out.focus();
+      out.select();
+      setAdminCopyStatus('warn', '⚠️ 瀏覽器不允許自動複製，已幫您選取下方「實際複製的內容」，請直接按 Ctrl+C 複製。');
+    }
+  });
+}
+
+function writeAdminClipboard(text, isStillCurrent) {
+  const fallback = () => {
+    if (typeof isStillCurrent === 'function' && !isStillCurrent()) return false;
+    try {
+      const ta = document.getElementById('adminCopyOutput');
+      ta.value = text;
+      ta.focus();
+      ta.select();
+      return document.execCommand('copy');
+    } catch (_) {
+      return false;
+    }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => fallback());
+  }
+  return Promise.resolve(fallback());
 }
 
 // =========================================================================
