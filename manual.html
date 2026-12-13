@@ -345,35 +345,41 @@
   /* Step grid cards */
   .steps-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
     margin: 12px 0 16px;
   }
   .step-box {
-    background: #f8fafc;
-    border: 1px solid var(--border);
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-top: 3.5px solid #2563eb;
     border-radius: 9px;
-    padding: 13px 15px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   }
+  .step-box .step-num,
   .step-num {
     display: inline-block;
-    background: var(--primary);
-    color: #fff;
-    font-size: 11.5px;
+    background: #1d4ed8;
+    color: #ffffff !important;
+    font-size: 12px;
     font-weight: 700;
-    padding: 2px 8px;
+    padding: 2px 10px;
     border-radius: 99px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
   }
   .step-box strong {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     color: #0f172a;
-    font-size: 14.5px;
+    font-size: 15px;
   }
-  .step-box span {
-    font-size: 13.5px;
-    color: var(--muted);
+  .step-box > span:not(.step-num) {
+    display: block;
+    font-size: 14px;
+    color: #1e293b;
+    line-height: 1.65;
   }
 
   /* Callout boxes */
@@ -426,31 +432,49 @@
     background: #fafbfc;
   }
 
-  /* UI Button Mock Pills */
-  .ui-btn {
+  /* UI Button Mock Pills (High-contrast light-tinted badges so text & emojis are crystal clear) */
+  .ui-btn,
+  .step-box .ui-btn {
     display: inline-block;
-    background: #1e3a5f;
-    color: #fff;
-    font-size: 12.5px;
+    background: #eff6ff;
+    color: #1e3a8a !important;
+    border: 1.5px solid #60a5fa;
+    font-size: 13px;
     font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 5px;
-    margin: 0 2px;
+    padding: 1px 8px;
+    border-radius: 6px;
+    margin: 1px 2px;
     white-space: nowrap;
+    line-height: 1.45;
   }
-  .ui-btn.amber {
-    background: #f59e0b;
-    color: #111827;
+  .ui-btn.amber,
+  .step-box .ui-btn.amber {
+    background: #fef3c7;
+    color: #92400e !important;
+    border-color: #f59e0b;
   }
-  .ui-btn.light {
-    background: #e2e8f0;
-    color: #1e293b;
+  .ui-btn.light,
+  .step-box .ui-btn.light {
+    background: #ffffff;
+    color: #0f172a !important;
+    border-color: #94a3b8;
+  }
+  .ui-btn.purple,
+  .step-box .ui-btn.purple {
+    background: #f5f3ff;
+    color: #5b21b6 !important;
+    border-color: #a78bfa;
+  }
+
+  code {
+    background: #f1f5f9;
+    color: #0f172a;
     border: 1px solid #cbd5e1;
-  }
-  .ui-btn.purple {
-    background: #ede9fe;
-    color: #6d28d9;
-    border: 1px solid #c4b5fd;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: Consolas, "Microsoft JhengHei", monospace;
+    font-size: 13.5px;
+    font-weight: 700;
   }
 
   kbd {
