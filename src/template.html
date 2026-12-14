@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國立臺東專科學校附設高職部｜網頁式成績登錄系統</title>
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+
+<!-- Floating bar when in On-Screen Print Preview mode -->
+<div class="exit-preview-bar" id="exitPreviewBar">
+  <button class="btn btn-print btn-sm" onclick="triggerBrowserPrint()">🖨️ 立即列印 / 存成 PDF</button>
+  <button class="btn btn-light btn-sm" onclick="togglePrintPreview(false)">✕ 結束預覽返回編輯</button>
+</div>
+
+<!-- Floating Undo Toast -->
+<div class="undo-toast no-print" id="undoToast">
+  <span id="undoToastMsg">✅ 已完成批次貼上</span>
+  <button class="btn btn-print btn-sm" onclick="performUndo()">↩ 復原此次變更</button>
+  <button class="icon-btn" style="color:#cbd5e1;font-size:15px;" onclick="hideUndoToast()" title="關閉提示">✕</button>
+</div>
+
+<!-- Top Navigation Bar -->
+<header class="topbar no-print">
+  <div class="brand">
+    <span class="brand-badge">東專高職部</span>
+    <h1>網頁式成績登錄系統</h1>
+    <span class="save-status" id="saveStatus">✓ 已自動儲存</span>
+    <span class="save-status" id="backupStatus" title="距離上次下載或寫入備份檔的時間"></span>
+  </div>
+  <div class="toolbar-actions">
+    <button class="btn btn-light" id="btnTopUndo" onclick="performUndo()" disabled title="復原上一步變更 (Ctrl+Z)">↩ 復原</button>
+    <button class="btn btn-light" id="btnTopRedo" onclick="performRedo()" disabled title="重做下一步變更 (Ctrl+Y)">↪ 重做</button>
+    <button class="btn btn-light" onclick="openImportModal()" title="貼上Excel名單、上傳xlsx/csv或從其他工作表帶入">📥 匯入學生名單</button>
+    <button class="btn btn-light" onclick="openMultiScoreImportModal()" title="上傳外部 Excel/CSV 成績單（如Google表單、線上測驗）或一次貼入多欄成績自動對位">📊 批次匯入成績</button>
+    <button class="btn btn-light" onclick="openBatchAdjustModal()" title="邊緣救濟與全班批次調分">🪄 總分微調 / 邊緣救濟</button>
+    <button class="btn btn-light" onclick="exportExcelWorkbook(false)" title="匯出目前工作表為標準 Excel (.xlsx)">📤 匯出本表 Excel</button>
+    <button class="btn btn-light" onclick="exportExcelWorkbook(true)" title="將所有工作表打包成單一多頁籤 Excel (.xlsx)">📚 匯出全部 Excel</button>
+    <button class="btn btn-light" onclick="exportJsonBackup()" title="下載完整專案備份檔 (.json)">💾 備份專案</button>
+    <button class="btn btn-light" onclick="openAuditModal()" title="查看並匯出回推、補救、調降等分數異動紀錄">🧾 調分紀錄</button>
+    <button class="btn btn-light" onclick="openBackupModal()" title="自動備份方式與備份資料夾">🗄️ 自動備份</button>
+    <button class="btn btn-light" onclick="openSecurityModal()" title="密碼保護、閒置自動鎖定、復原碼">🔒 個資保護</button>
+    <button class="btn btn-light" id="btnSwitchWs" onclick="switchWorkspace()" style="display:none;" title="離開座位或換人使用時按這裡：清除畫面資料並回到選擇老師畫面">👤 <span id="wsNameLabel"></span>｜切換老師／登出</button>
+    <button class="btn btn-light" onclick="document.getElementById('jsonRestoreInput').click()" title="載入先前的專案備份檔 (.json)">📂 載入備份</button>
+    <input type="file" id="jsonRestoreInput" accept=".json" style="display:none" onchange="handleJsonRestore(event)">
+    <button class="btn btn-light" onclick="togglePrintPreview(true)" title="在螢幕上預覽 A4 橫式列印效果">👁️ 預覽版面</button>
+    <button class="btn btn-print" onclick="triggerBrowserPrint()">🖨️ A4 橫式列印 / PDF</button>
+    <button class="btn btn-manual" onclick="openUserManual()" title="另開新視窗檢視完整圖文分類使用說明手冊">📖 使用說明</button>
+  </div>
+</header>
+
+<!-- Course Metadata & Statistics Control Area -->
+<section class="control-wrap no-print">
+  <!-- Local Privacy & Backup Reassurance Strip -->
+  <div class="privacy-strip">
+    <span>🔒 <b>本機隱私提醒：</b>本系統資料僅存於您個人電腦瀏覽器、不上傳網路；換電腦或完稿請點「💾 備份專案」保存。</span>
+    <a href="manual.html#unit-1" target="_blank" rel="noopener">📖 了解本機保存與跨電腦接續說明 &rarr;</a>
+  </div>
+
+  <!-- Row 1: Course Info -->
+  <div class="panel-card">
+    <div class="meta-grid" id="metaInputsContainer">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Row 2: Live Statistics + Print Switches -->
+  <div class="panel-card stats-print-bar">
+    <div class="stats-group" id="statsContainer">
+      <!-- Populated dynamically -->
+    </div>
+    <div class="print-toggles">
+      <label class="chk-label" title="列印時於表格下方自動附上任課教師、科主任、教務處核章欄">
+        <input type="checkbox" id="chkShowSig" onchange="updatePrintOption('showSignature', this.checked)">
+        列印簽章列
+      </label>
+      <label class="chk-label" title="開啟後，未命名且未填任何成績的空白備用欄在列印時會自動收合，讓字體更大更清晰；關閉則100%保留原範本所有空白格">
+        <input type="checkbox" id="chkHideEmpty" onchange="updatePrintOption('hideEmptyCols', this.checked)">
+        列印隱藏未使用空白欄
+      </label>
+      <label class="chk-label" title="開啟後，列印紙本/PDF時不及格分數將以紅字底線標示；關閉則維持全黑字正式格式">
+        <input type="checkbox" id="chkPrintFail" onchange="updatePrintOption('highlightFailInPrint', this.checked)">
+        列印標示不及格
+      </label>
+    </div>
+  </div>
+
+  <!-- Dynamic Compliance / Weight Alerts -->
+  <div id="alertsContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+</section>
+
+<!-- Main Gradebook Paper -->
+<main class="sheet-outer">
+  <div class="sheet-paper">
+    <div id="tableContainer"></div>
+
+    <!-- Bottom Row Operations (No-Print) -->
+    <div class="sheet-bottom-actions no-print">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-outline btn-sm" onclick="addStudentRows(1)">＋ 新增 1 位學生列</button>
+        <button class="btn btn-outline btn-sm" onclick="addStudentRows(5)">＋ 新增 5 列</button>
+        <button class="btn btn-outline btn-sm" onclick="trimEmptyStudentRows()">🧹 清除尾部空白列</button>
+        <button class="btn btn-outline btn-sm" onclick="sortStudentsBySeatOrId()">🔢 依座號 / 學號重新排序</button>
+        <button class="btn btn-outline btn-sm" onclick="openAdminCopyModal()" title="逐項複製期中考、期末考或學期總成績的純分數（不含學號姓名，自動略過休學生），直接貼到校務系統">📋 複製成績到校務系統</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted);">
+        💡 提示：按 <b>Enter</b> 自動跳下一位學生；點擊<b>「學期成績」</b>單格可開啟<b>自動回推平時／職業道德分數</b>；輸入<b>「缺」</b>以 0 分計、<b>「免」</b>不計入平均。
+      </div>
+    </div>
+
+    <!-- Printable Signature Footer -->
+    <div class="signature-footer" id="signatureFooter">
+      <span>任課教師簽章：＿＿＿＿＿＿＿＿</span>
+      <span>科主任簽章：＿＿＿＿＿＿＿＿</span>
+      <span>教務處核章：＿＿＿＿＿＿＿＿</span>
+      <span id="sigPrintDate">列印日期：</span>
+    </div>
+  </div>
+</main>
+
+<!-- Bottom Worksheet Tabs Bar -->
+<nav class="tabs-bar no-print" id="tabsBar">
+  <!-- Tabs rendered dynamically -->
+</nav>
+
+<!-- ================= MODALS ================= -->
+
+<!-- 0. Copy Scores to School Admin System Modal -->
+<div class="modal-backdrop" id="adminCopyModal">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-header">
+      <h3>📋 複製成績到校務系統（只複製純分數）</h3>
+      <button class="modal-close" onclick="closeModal('adminCopyModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px; color:#1e293b; line-height:1.65;">
+        <b>用法：</b>在校務系統選好要登錄的項目 ➔ 回到這裡<b>點下方對應的項目按鈕</b>（點一下就複製）➔ 到校務系統第 1 位學生的成績格按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 貼上。<br>
+        複製內容<b>只有分數，一行一位學生</b>，不含表頭、學號、姓名；標記「休」的學生<b>自動略過</b>。
+      </div>
+
+      <div class="admin-copy-items" id="adminCopyItems"></div>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px;">
+        <span style="font-weight:700; color:#334155;">其他欄位：</span>
+        <select id="adminCopyOtherCol" style="border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:13px; font-family:inherit; max-width:340px;"></select>
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyAdminOtherColumn()">📋 複製此欄</button>
+      </div>
+
+      <div class="admin-copy-opts">
+        <div class="form-row">
+          <label for="adminCopyOrder">學生排列順序（需與校務系統一致）</label>
+          <select id="adminCopyOrder" onchange="onAdminCopyPrefChange()">
+            <option value="id">依學號由小到大（建議）</option>
+            <option value="seat">依座號由小到大</option>
+            <option value="table">依目前表格順序</option>
+          </select>
+        </div>
+        <div class="form-row" style="justify-content:flex-end;">
+          <label>欣河校務系統快捷帶入</label>
+          <button type="button" class="btn btn-outline btn-sm" style="height:33px;" onclick="applyXinheDefaultCodes()">⚡ 套用欣河常見代碼（缺考 -1 ／ 免試 -3）</button>
+        </div>
+        <div class="form-row">
+          <label for="adminCopyAbsentMode">考試欄打「缺」的學生要輸出</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="adminCopyAbsentMode" onchange="onAdminCopyPrefChange()" style="flex:1;">
+              <option value="blank">留空白</option>
+              <option value="zero">填 0</option>
+              <option value="code">欣河缺考代碼 ➔</option>
+            </select>
+            <input type="text" id="adminCopyAbsentCode" maxlength="10" placeholder="例如 -1" style="width:92px;" oninput="onAdminCopyPrefChange()">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="adminCopyExcusedMode">考試欄打「免／免試」的學生要輸出</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="adminCopyExcusedMode" onchange="onAdminCopyPrefChange()" style="flex:1;">
+              <option value="blank">留空白</option>
+              <option value="code">欣河免試代碼 ➔</option>
+            </select>
+            <input type="text" id="adminCopyExcusedCode" maxlength="10" placeholder="例如 -3" style="width:92px;" oninput="onAdminCopyPrefChange()">
+          </div>
+        </div>
+      </div>
+      <div style="font-size:12px; color:#475569; margin-top:-4px;">
+        ※ 學期總成績中「扣考」學生一律輸出 0；設定會自動記住，日後開欣河系統查到代碼可隨時修改。
+      </div>
+
+      <div class="admin-copy-status" id="adminCopyStatus" role="status" aria-live="polite"></div>
+
+      <div class="form-row">
+        <label id="adminCopyPreviewLabel">核對預覽（座號、學號、姓名僅供核對，不會被複製）</label>
+        <div class="admin-copy-preview-wrap" id="adminCopyPreview"></div>
+      </div>
+
+      <div class="form-row">
+        <label for="adminCopyOutput">實際複製的內容（若自動複製失敗，可點此框按 Ctrl+A 再按 Ctrl+C）</label>
+        <textarea id="adminCopyOutput" rows="3" readonly style="font-family:Consolas, monospace; font-size:13px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('adminCopyModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1. Roster Import Modal -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📥 匯入學生名單（自動擷取學號末兩碼為座號）</h3>
+      <button class="modal-close" onclick="closeModal('importModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          📂 上傳 Excel (.xlsx) 或 CSV 名單檔
+          <input type="file" id="rosterFileInput" accept=".xlsx,.csv,.tsv,.txt" style="display:none" onchange="handleRosterFileUpload(event)">
+        </label>
+        <select id="copyFromSheetSelect" class="btn btn-outline btn-sm" onchange="loadRosterFromOtherSheet(this.value)">
+          <option value="">📋 或從其他已建工作表帶入名單...</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>直接從 Excel / 校務系統複製貼上（支援「學號 + 姓名」、「僅學號」、「學號 + 身分註記 + 姓名」）：</label>
+        <textarea id="rosterPasteArea" rows="7" placeholder="範例（可直接從 Excel 選取學號與姓名貼上）：&#10;115001&#9;王小明&#10;115002&#9;陳大華&#10;115003&#9;原住民&#9;李美玲" oninput="previewRosterParse()"></textarea>
+      </div>
+
+      <div class="form-row">
+        <label>匯入方式：</label>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+          <label class="chk-label"><input type="radio" name="importMode" value="replace" checked> 取代本表目前名單（重新建立）</label>
+          <label class="chk-label"><input type="radio" name="importMode" value="merge"> 依學號更新姓名（保留已輸入成績）</label>
+          <label class="chk-label"><input type="radio" name="importMode" value="append"> 附加在現有名單下方</label>
+        </div>
+      </div>
+
+      <div class="preview-box" id="rosterPreviewBox">
+        請在上方貼上資料或上傳檔案，系統將即時預覽解析結果（座號自動取學號最後兩碼）。
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('importModal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmRosterImport()">確認匯入名單</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Single Student Final Grade Back-Calculation Modal (Option B) -->
+<div class="modal-backdrop" id="singleAdjustModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="singleAdjTitle">🎯 學期總成績微調與自動回推</h3>
+      <button class="modal-close" onclick="closeModal('singleAdjustModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="preview-box" id="singleAdjCurrentSummary"></div>
+
+      <div class="form-row">
+        <label>調整後目標「學期總成績」（0 ~ 100 整數）：</label>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="number" id="adjTargetScore" min="0" max="100" step="1" style="width:100px; font-size:16px; font-weight:700; text-align:center;" oninput="previewSingleBackcalc()">
+          <button class="btn btn-purple btn-sm" id="btnQuickPassScore" onclick="setQuickTargetScore(60)">設為 60 (及格)</button>
+          <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(1)">+1 分</button>
+          <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(2)">+2 分</button>
+          <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(-1)">-1 分</button>
+          <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(-2)">-2 分</button>
+          <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(-5)">-5 分</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">要調降也可直接輸入較低的分數：只會改動這一位學生的平時／職業道德等欄位，期中、期末與測驗成績不會被更動；分數不會低於 0。</div>
+      </div>
+
+      <div class="form-row">
+        <label>微調方式（預設採用選項 B 自動回推，確保紙本各項加權加總完全吻合）：</label>
+        <div class="radio-cards">
+          <div class="radio-card selected" id="cardModeBackcalc" onclick="selectSingleAdjMode('backcalc')">
+            <strong>✅ 自動回推平時／職業道德分數（推薦）</strong>
+            <span>自動反推並微調指定大項內的子欄分數（0~100整數），讓三大項加權總和四捨五入後完全等於目標總分。</span>
+          </div>
+          <div class="radio-card" id="cardModeOverride" onclick="selectSingleAdjMode('override')">
+            <strong>✏️ 僅直接指定學期總成績</strong>
+            <span>不動前面任何細項與小計，僅強制改寫最後「學期成績」欄位數字。</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="backcalcOptionsArea" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="form-row">
+            <label>要回推調整哪一個大項：</label>
+            <select id="adjTargetCatSelect" onchange="populateAdjTargetColSelect(); previewSingleBackcalc();"></select>
+          </div>
+          <div class="form-row">
+            <label>要調整該大項的哪些欄位：</label>
+            <select id="adjTargetColSelect" onchange="previewSingleBackcalc()"></select>
+          </div>
+        </div>
+        <label class="chk-label" style="font-size:12.5px;">
+          <input type="checkbox" id="chkAllowCrossCat" onchange="previewSingleBackcalc()">
+          若該大項調至滿分 100（或 0 分）仍不足以達成目標分數時，允許自動連同其他非考試大項一併微調（期中／期末／測驗成績不會被更動）
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>調整原因（選填，會寫入調分紀錄）：</label>
+        <input type="text" id="adjReasonInput" maxlength="80" placeholder="例如：補考通過、成績登錄更正、依導師協商結果" style="width:100%;">
+      </div>
+
+      <div class="preview-box" id="singleAdjPreviewResult"></div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button class="btn btn-danger" id="btnRestoreSingleOriginal" onclick="restoreStudentOriginalScores()" style="display:none;">↩ 還原微調前原始分數</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button class="btn btn-outline" onclick="closeModal('singleAdjustModal')">取消</button>
+        <button class="btn btn-primary" id="btnApplySingleAdj" onclick="applySingleAdjustment()">套用微調</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Batch Adjustment & Borderline Rescue Modal -->
+<div class="modal-backdrop" id="batchAdjustModal">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-header">
+      <h3>🪄 全班總成績微調 &amp; 邊緣救濟助手（自動對應原住民各年級及格線）</h3>
+      <button class="modal-close" onclick="closeModal('batchAdjustModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="preview-box" style="background:#f5f3ff; border-color:#ddd6fe;">
+        <strong>💡 選項 B 自動回推保障：</strong>以下批次救濟或全班加減總分，皆會自動依各生及格標準（一般生 60／高一原 40／高二原 50／高三原 60）回推至「職業道德及安全衛生（實習）」或「作業／平時成績（學科）」，自動跳過「扣考」生，且每位學生皆可隨時單獨一鍵還原！
+      </div>
+
+      <div class="form-row">
+        <label>一、 距及格線差 1 ~ 5 分「邊緣待救名單」快速拉升至及格分：</label>
+        <div id="borderlineListArea"></div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); width:100%;">
+
+      <div class="form-row">
+        <label>二、 全班學期總成績統一加減分（自動回推至平時／職業道德欄）：</label>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span>全班有成績學生總分統一調整：</span>
+          <input type="number" id="batchDeltaInput" value="2" min="-20" max="20" style="width:75px; text-align:center; font-weight:700;">
+          <span>分（上限 100 分）</span>
+          <button class="btn btn-primary btn-sm" onclick="applyBatchDeltaBackcalc()">執行全班回推調分</button>
+          <button class="btn btn-danger btn-sm" onclick="restoreAllStudentsOriginal()">↩ 全部還原微調前分數</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('batchAdjustModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Column Smart Paste / Upload & Quick Fill Modal (建議 1) -->
+<div class="modal-backdrop" id="colQuickModal">
+  <div class="modal-box" style="max-width:660px;">
+    <div class="modal-header">
+      <h3 id="colQuickTitle">⚡ 單欄成績貼上／上傳與快速填分</h3>
+      <button class="modal-close" onclick="closeModal('colQuickModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>本欄評量項目名稱（可直接命名或修改）：</label>
+        <input type="text" id="colQuickNameInput" placeholder="輸入自訂欄位名稱，例如：實作1、第一次小考、口頭報告...">
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" id="colTabBtnPaste" onclick="switchColQuickTab('paste')">📋 貼上 / 上傳本欄成績（智慧對位預覽）</button>
+        <button class="sub-tab-btn" id="colTabBtnFill" onclick="switchColQuickTab('fill')">⚡ 整欄填基底分 / 加減分 / 清空</button>
+      </div>
+
+      <!-- Tab A: Smart Paste & Upload for Single Column -->
+      <div id="colTabPanePaste" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:space-between;">
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📂 從 Excel (.xlsx) 或 CSV 檔案擷取本欄成績
+            <input type="file" id="colSingleFileInput" accept=".xlsx,.csv,.tsv,.txt" style="display:none" onchange="handleSingleColFileUpload(event)">
+          </label>
+          <span id="colSingleFileColPickerWrap" style="display:none; font-size:12.5px; align-items:center; gap:5px;">
+            選擇成績欄：<select id="colSingleFileScoreCol" onchange="applySingleColFileSelection()"></select>
+          </span>
+        </div>
+
+        <div class="form-row">
+          <label>在此貼上成績（支援「學號/姓名/座號 ＋ 分數」自動認人，或「純分數一欄」並排預覽）：</label>
+          <textarea id="colPasteTextarea" rows="5" placeholder="範例 A（最安全・不怕跳號亂序）：直接從 Excel 複製「姓名+分數」或「學號+分數」貼上&#10;王小明&#9;88&#10;陳大華&#9;92&#10;&#10;範例 B（純分數一欄）：只複製分數貼上，下方會自動並排學生姓名供您核對！" oninput="previewSingleColPaste()"></textarea>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div class="form-row">
+            <label>對位模式：</label>
+            <select id="colPasteAlignMode" onchange="previewSingleColPaste()">
+              <option value="auto">🤖 智慧自動判斷（推薦）</option>
+              <option value="match">🎯 強制依「學號 / 姓名 / 座號」認人</option>
+              <option value="seq">🔢 強制依本班學生順序由上往下對齊</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>未出現在貼上資料中的本班學生：</label>
+            <select id="colPasteMissingMode" onchange="previewSingleColPaste()">
+              <option value="keep">保持原分數 / 空白（不變動）</option>
+              <option value="absent">自動標註為「缺」（以 0 分計）</option>
+              <option value="excused">自動標註為「免」（不計入平均）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="preview-box" id="colPastePreviewBox">
+          請在上方貼上成績或上傳檔案，此處將即時顯示「本班學生姓名 ↔ 即將寫入分數」對照預覽。
+        </div>
+      </div>
+
+      <!-- Tab B: Quick Fill / Delta / Clear -->
+      <div id="colTabPaneFill" style="display:none; flex-direction:column; gap:12px;">
+        <div class="form-row">
+          <label>快速填入固定基底分數（0 ~ 100）：</label>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="number" id="colQuickFillVal" value="80" min="0" max="100" style="width:85px; text-align:center; font-weight:700;">
+            <button class="btn btn-primary btn-sm" onclick="applyColQuickFill(true)">僅填入空白學生格</button>
+            <button class="btn btn-outline btn-sm" onclick="applyColQuickFill(false)">覆蓋全班有學號/姓名列</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>本欄既有分數統一加減分（自動限制於 0~100）：</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="number" id="colQuickAddVal" value="5" min="-100" max="100" style="width:85px; text-align:center; font-weight:700;">
+            <button class="btn btn-outline btn-sm" onclick="applyColQuickDelta()">套用本欄加減分</button>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:4px;">
+          <button class="btn btn-danger btn-sm" style="align-self:flex-start;" onclick="clearColumnScores()">🗑️ 清空本欄所有成績</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="saveColQuickNameAndClose()">僅儲存欄名並關閉</button>
+      <button class="btn btn-primary" id="btnApplySingleColPaste" onclick="confirmSingleColPaste()" disabled>✅ 確認寫入本欄成績</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. Multi-Column / External File Batch Score Import Modal (建議 2) -->
+<div class="modal-backdrop" id="multiScoreImportModal">
+  <div class="modal-box" style="max-width:780px;">
+    <div class="modal-header">
+      <h3>📊 批次匯入成績（上傳外部 Excel / CSV 或一次貼入多欄成績）</h3>
+      <button class="modal-close" onclick="closeModal('multiScoreImportModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+          📂 選擇外部 Excel (.xlsx) 或 CSV 成績檔
+          <input type="file" id="msiFileInput" accept=".xlsx,.csv,.tsv,.txt" style="display:none" onchange="handleMsiFileUpload(event)">
+        </label>
+        <span id="msiSheetSelectWrap" style="display:none; font-size:13px; align-items:center; gap:5px;">
+          選擇檔案工作表：<select id="msiSheetSelect" onchange="switchMsiWorkbookSheet(this.value)"></select>
+        </span>
+        <span style="font-size:12px; color:var(--muted);">支援 Google 表單測驗、線上測驗匯出檔或一般 Excel 平時成績表</span>
+      </div>
+
+      <div class="form-row">
+        <label>或直接從 Excel 選取「含表頭的多欄區塊（如：姓名、實作1、實作2...）」複製貼上：</label>
+        <textarea id="msiPasteTextarea" rows="4" placeholder="範例（第一列為欄位名稱）：&#10;學號&#9;姓名&#9;實作1&#9;實作2&#9;報告1&#10;115001&#9;王小明&#9;85&#9;90&#9;88&#10;115002&#9;陳大華&#9;92&#9;87&#9;90" oninput="handleMsiTextareaInput()"></textarea>
+      </div>
+
+      <div id="msiConfigArea" style="display:none; flex-direction:column; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="form-row">
+            <label>學生認人對位依據：</label>
+            <select id="msiKeyColSelect" onchange="refreshMsiPreview()"></select>
+          </div>
+          <div class="form-row">
+            <label>未在匯入資料中的本班學生：</label>
+            <select id="msiMissingMode" onchange="refreshMsiPreview()">
+              <option value="keep">保持原分數 / 空白（不變動）</option>
+              <option value="absent">自動標註為「缺」（0 分）</option>
+              <option value="excused">自動標註為「免」（不計分）</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="chk-label" style="font-size:12.5px;">
+          <input type="checkbox" id="msiAutoRenameBlank" checked onchange="refreshMsiPreview()">
+          若選擇匯入至本表「空白備用欄」，自動將該欄命名為外部檔案的欄位名稱
+        </label>
+
+        <div class="form-row">
+          <label>選擇要匯入的成績欄位與目標位置：</label>
+          <div class="scroll-preview" id="msiColMappingTableWrap"></div>
+        </div>
+
+        <div class="preview-box" id="msiMatchSummaryBox"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('multiScoreImportModal')">取消</button>
+      <button class="btn btn-primary" id="btnConfirmMsiImport" onclick="confirmMultiScoreImport()" disabled>✅ 確認批次匯入成績</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Add / Duplicate Worksheet Modal -->
+<div class="modal-backdrop" id="newSheetModal">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-header">
+      <h3>➕ 新增或複製工作表（建立新班級／新課程）</h3>
+      <button class="modal-close" onclick="closeModal('newSheetModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>選擇建立方式：</label>
+        <select id="newSheetModeSelect" onchange="toggleNewSheetModeUI()">
+          <option value="blank_practical">🆕 建立空白「實習成績冊」（預設 60% / 25% / 15%）</option>
+          <option value="blank_academic">🆕 建立空白「學科成績冊」（預設 30% / 30% / 40%）</option>
+          <option value="copy_structure">📋 同課程教另一班：複製目前「欄位名稱與配分」（清空名單與成績）</option>
+          <option value="copy_roster_practical">👥 同班級教另一門實習課：複製目前「全班學生名單」→ 建立實習成績冊</option>
+          <option value="copy_roster_academic">👥 同班級教另一門學科課：複製目前「全班學生名單」→ 建立學科成績冊</option>
+          <option value="copy_all">📑 完整複製目前工作表（含名單與所有成績）</option>
+        </select>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="form-row">
+          <label>學年度：</label>
+          <input type="text" id="nsYear" placeholder="例如：115">
+        </div>
+        <div class="form-row">
+          <label>學期：</label>
+          <input type="text" id="nsSem" placeholder="例如：1">
+        </div>
+        <div class="form-row">
+          <label>班級名稱：</label>
+          <input type="text" id="nsClass" placeholder="例如：汽車一甲" oninput="autoSyncNewSheetGrade(this.value)">
+        </div>
+        <div class="form-row">
+          <label>適用年級（影響原住民及格分）：</label>
+          <select id="nsGradeLevel">
+            <option value="1">一年級（原住民 40 及格 / 30 補考）</option>
+            <option value="2">二年級（原住民 50 及格 / 40 補考）</option>
+            <option value="3">三年級（原住民 60 及格 / 40 補考）</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>科目／課程名稱：</label>
+          <input type="text" id="nsCourse" placeholder="例如：車輛空調實習">
+        </div>
+        <div class="form-row">
+          <label>任課教師姓名：</label>
+          <input type="text" id="nsTeacher" placeholder="輸入教師姓名">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('newSheetModal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmCreateSheet()">建立工作表</button>
+    </div>
+  </div>
+</div>
+
+@@HTML_EXTRA@@
+<script>
+@@JS@@
+</script>
+</body>
+</html>

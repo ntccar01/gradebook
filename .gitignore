@@ -4,3 +4,9 @@
 *.csv
 *.json
 成績登錄系統.html
+
+# 開發用：原始碼的基準備份、暫存
+baseline.index.html
+node_modules/
+# package.json 屬於 *.json 規則的例外（不含個資）
+!package.json

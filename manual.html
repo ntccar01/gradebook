@@ -753,15 +753,17 @@
   <strong style="white-space:nowrap;font-size:14px;">📖 操作手冊目錄：</strong>
   <select class="mobile-toc-select" onchange="handleMobileTocChange(this.value)">
     <option value="#unit-1">單元一：快速上手與本機隱私須知</option>
-    <option value="#unit-2">單元二：建立班級課程與多分頁管理</option>
-    <option value="#unit-3">單元三：匯入學生名單與座號轉換</option>
-    <option value="#unit-4">單元四：自訂評量項目與配分比例</option>
-    <option value="#unit-5">單元五：成績輸入、缺/免/休與快速填分</option>
-    <option value="#unit-6">單元六：整欄/多欄貼上、檔案匯入與復原鍵</option>
-    <option value="#unit-7">單元七：原住民「原」及格線與「扣考」歸零</option>
-    <option value="#unit-8">單元八：總成績微調（自動回推）與邊緣救濟</option>
-    <option value="#unit-9">單元九：A4 橫式列印/PDF、Excel 與備份</option>
-    <option value="#unit-10">單元十：常見問題 Q&amp;A</option>
+    <option value="#unit-2">單元二：老師登入、密碼保護與復原碼</option>
+    <option value="#unit-3">單元三：建立班級課程與多分頁管理</option>
+    <option value="#unit-4">單元四：匯入學生名單與座號轉換</option>
+    <option value="#unit-5">單元五：自訂評量項目與配分比例</option>
+    <option value="#unit-6">單元六：成績輸入、缺/免/休與快速填分</option>
+    <option value="#unit-7">單元七：整欄/多欄貼上、檔案匯入與復原鍵</option>
+    <option value="#unit-8">單元八：原住民「原」及格線與「扣考」歸零</option>
+    <option value="#unit-9">單元九：總成績微調（回推／調降）與救濟</option>
+    <option value="#unit-10">單元十：A4 橫式列印/PDF 與 Excel</option>
+    <option value="#unit-11">單元十一：備份、自動備份與調分紀錄</option>
+    <option value="#unit-12">單元十二：常見問題 Q&amp;A</option>
   </select>
 </div>
 
@@ -776,7 +778,7 @@
     <div class="search-box">
       <div class="search-input-wrap">
         <input type="text" id="manualSearchInput" class="search-input"
-               placeholder="🔍 搜尋關鍵字（如：原住民、貼上、回推...）"
+               placeholder="🔍 搜尋關鍵字（如：密碼、復原碼、備份、調降...）"
                oninput="filterManualUnits(this.value)">
         <button class="search-clear" id="searchClearBtn" onclick="clearManualSearch()" title="清除搜尋">✕</button>
       </div>
@@ -784,15 +786,17 @@
 
     <nav class="toc-nav" id="tocNav">
       <a class="toc-link active" href="#unit-1"><span class="toc-num">1</span><span>快速上手與本機隱私安全須知</span></a>
-      <a class="toc-link" href="#unit-2"><span class="toc-num">2</span><span>建立班級課程與多工作表管理</span></a>
-      <a class="toc-link" href="#unit-3"><span class="toc-num">3</span><span>匯入學生名單與座號自動轉換</span></a>
-      <a class="toc-link" href="#unit-4"><span class="toc-num">4</span><span>自訂評量項目名稱與配分比例</span></a>
-      <a class="toc-link" href="#unit-5"><span class="toc-num">5</span><span>成績輸入、缺/免/休與快速填分</span></a>
-      <a class="toc-link" href="#unit-6"><span class="toc-num">6</span><span>整欄/多欄貼上、檔案匯入與復原</span></a>
-      <a class="toc-link" href="#unit-7"><span class="toc-num">7</span><span>原住民「原」及格線與「扣考」歸零</span></a>
-      <a class="toc-link" href="#unit-8"><span class="toc-num">8</span><span>總成績微調（自動回推）與救濟</span></a>
-      <a class="toc-link" href="#unit-9"><span class="toc-num">9</span><span>A4 橫式列印/PDF、Excel 與備份</span></a>
-      <a class="toc-link" href="#unit-10"><span class="toc-num">10</span><span>常見問題 Q&amp;A 疑難排解</span></a>
+      <a class="toc-link" href="#unit-2"><span class="toc-num">2</span><span>老師登入、密碼保護與復原碼</span></a>
+      <a class="toc-link" href="#unit-3"><span class="toc-num">3</span><span>建立班級課程與多工作表管理</span></a>
+      <a class="toc-link" href="#unit-4"><span class="toc-num">4</span><span>匯入學生名單與座號自動轉換</span></a>
+      <a class="toc-link" href="#unit-5"><span class="toc-num">5</span><span>自訂評量項目名稱與配分比例</span></a>
+      <a class="toc-link" href="#unit-6"><span class="toc-num">6</span><span>成績輸入、缺/免/休與快速填分</span></a>
+      <a class="toc-link" href="#unit-7"><span class="toc-num">7</span><span>整欄/多欄貼上、檔案匯入與復原</span></a>
+      <a class="toc-link" href="#unit-8"><span class="toc-num">8</span><span>原住民「原」及格線與「扣考」歸零</span></a>
+      <a class="toc-link" href="#unit-9"><span class="toc-num">9</span><span>總成績微調（回推／調降）與救濟</span></a>
+      <a class="toc-link" href="#unit-10"><span class="toc-num">10</span><span>A4 橫式列印/PDF 與 Excel</span></a>
+      <a class="toc-link" href="#unit-11"><span class="toc-num">11</span><span>備份、自動備份與調分紀錄</span></a>
+      <a class="toc-link" href="#unit-12"><span class="toc-num">12</span><span>常見問題 Q&amp;A 疑難排解</span></a>
     </nav>
 
     <div class="sidebar-footer">
@@ -805,19 +809,21 @@
   <main class="content-area">
     <div class="hero-banner">
       <h2>歡迎使用網頁式成績登錄系統操作手冊</h2>
-      <p>本手冊依「學期初建表 ➔ 平時登錄／批次匯入 ➔ 期末微調回推 ➔ A4 橫式列印繳交」分成 10 個單元。點擊左側目錄或下方快捷標籤，即可直接跳到您想查閱的功能說明；建議可將本視窗與成績系統視窗左右並排對照操作。</p>
+      <p>本手冊依「首次登入建立密碼 ➔ 學期初建表 ➔ 平時登錄／批次匯入 ➔ 期末微調 ➔ 列印繳交 ➔ 定期備份」分成 12 個單元。點擊左側目錄或下方快捷標籤，即可直接跳到您想查閱的功能說明；建議可將本視窗與成績系統視窗左右並排對照操作。</p>
       <div class="quick-jump-chips">
         <a class="jump-chip" href="#unit-1">🔒 資料存在哪裡？</a>
-        <a class="jump-chip" href="#unit-3">📥 匯入學號轉座號</a>
-        <a class="jump-chip" href="#unit-6">📋 從 Excel 貼上整欄成績</a>
-        <a class="jump-chip" href="#unit-7">🪪 原住民 40/50/60 及格線 &amp; 扣考</a>
-        <a class="jump-chip" href="#unit-8">🪄 總分自動回推微調</a>
-        <a class="jump-chip" href="#unit-9">🖨️ A4 橫式列印與 PDF</a>
+        <a class="jump-chip" href="#unit-2">🔑 登入／密碼／復原碼</a>
+        <a class="jump-chip" href="#unit-11">💾 備份與調分紀錄</a>
+        <a class="jump-chip" href="#unit-4">📥 匯入學號轉座號</a>
+        <a class="jump-chip" href="#unit-7">📋 從 Excel 貼上整欄成績</a>
+        <a class="jump-chip" href="#unit-8">🪪 原住民 40/50/60 及格線 &amp; 扣考</a>
+        <a class="jump-chip" href="#unit-9">🪄 總分自動回推微調</a>
+        <a class="jump-chip" href="#unit-10">🖨️ A4 橫式列印與 PDF</a>
       </div>
     </div>
 
     <div id="noMatchBox" class="no-match-box">
-      找不到包含此關鍵字的單元，請嘗試其他字詞（例如：貼上、復原、原住民、扣考、回推、Excel、列印），或按右上角 ✕ 顯示全部單元。
+      找不到包含此關鍵字的單元，請嘗試其他字詞（例如：密碼、復原碼、備份、調降、貼上、原住民、扣考、回推、Excel、列印），或按右上角 ✕ 顯示全部單元。
     </div>
 
     <!-- ==================== UNIT 1 ==================== -->
@@ -848,35 +854,180 @@
       <div class="callout callout-privacy">
         <strong>🔒 您的學生名單與成績存在哪裡？會不會被別人看到？</strong>
         <ul style="margin:6px 0 0;">
-          <li><b>100% 僅存於您個人電腦的瀏覽器本機（LocalStorage）</b>：系統沒有連接任何外部資料庫，您輸入的學號、姓名、身分註記與分數<b>完全不會上傳到網路或 GitHub 伺服器</b>，完全符合學生個資保護規範。</li>
-          <li><b>老師之間完全獨立互不可見</b>：即使全校老師同時打開同一個網址，每個人看到的都只是自己電腦裡的獨立資料，絕不會互相干擾或覆蓋。</li>
+          <li><b>僅存於這台電腦的瀏覽器本機</b>：系統沒有連接任何外部資料庫，學號、姓名、身分註記與分數<b>不會上傳到網路或 GitHub 伺服器</b>。</li>
+          <li><b>老師之間資料各自獨立</b>：網址是全校共用的，但每位老師的資料只存在自己用的那台電腦；同一台電腦有多位老師使用時，每人有<b>自己的「工作區」與密碼</b>，互看不到對方的成績（見<a href="#unit-2">單元二</a>）。</li>
+          <li><b>個資版新增：密碼加密</b>：設定密碼後，成績資料會以 AES-256 加密後才存入瀏覽器，備份檔也會一併加密；沒有密碼（或復原碼）就無法讀取。</li>
         </ul>
       </div>
 
-      <h4>⚠️ 本機儲存的 3 個重要特性（換電腦必看）</h4>
+      <div class="callout callout-tip">
+        <strong>🆕 個資版畫面有什麼不同？</strong>
+        <ul style="margin:6px 0 0;">
+          <li><b>一開啟網頁先看到「選擇老師」</b>（或第一次使用的「建立工作區」），選好自己的名稱並輸入密碼後才會進入成績表。</li>
+          <li>上方工具列新增 <span class="ui-btn">🧾 調分紀錄</span>、<span class="ui-btn">🗄️ 自動備份</span>、<span class="ui-btn">🔒 個資保護</span> 與顯示目前老師的 <span class="ui-btn">👤 老師名稱｜切換老師／登出</span>；左上角會顯示「距上次備份 N 天」。</li>
+          <li>下方「實機圖解 1」為舊版畫面，按鈕位置大致相同，完整新版工具列請見<a href="#fig-14">圖解 14</a>。</li>
+        </ul>
+      </div>
+
+      <h4>⚠️ 本機儲存的 4 個重要特性（換電腦必看）</h4>
       <div class="steps-grid">
         <div class="step-box">
           <span class="step-num">特性 1</span>
           <strong>認「同台電腦 ＋ 同瀏覽器」</strong>
-          <span>在辦公室電腦用 Chrome 打的成績，回家開家裡電腦（或同台電腦改開 Edge）不會自動同步看到。若要跨電腦接續，請點上方 <span class="ui-btn">💾 備份專案</span> 下載 <code>.json</code> 檔，到另一台電腦點 <span class="ui-btn">📂 載入備份</span> 即可完整搬移！</span>
+          <span>在辦公室電腦用 Chrome 打的成績，回家開家裡電腦（或同台電腦改開 Edge）不會自動同步看到。若要跨電腦接續，請點上方 <span class="ui-btn">💾 備份專案</span> 下載 <code>.json</code> 檔，到另一台電腦先建立自己的工作區，再點 <span class="ui-btn">📂 載入備份</span>（若備份已加密，需輸入原本的密碼）。</span>
         </div>
         <div class="step-box">
           <span class="step-num">特性 2</span>
           <strong>公用「還原電腦」與「無痕視窗」</strong>
-          <span>工場或教室裝有「重開機自動還原卡」的電腦，或使用「無痕視窗」操作，關機後本機紀錄會被清空。若在此類電腦操作，離開前請務必點 <span class="ui-btn">💾 備份專案</span> 存進隨身碟或雲端硬碟。</span>
+          <span>工場或教室裝有「重開機自動還原卡」的電腦，或使用「無痕視窗」，關機／關閉視窗後本機紀錄會被清空。在這類電腦操作，離開前請務必備份到隨身碟或雲端硬碟。另外「清除瀏覽器資料」也會讓資料消失。</span>
         </div>
         <div class="step-box">
           <span class="step-num">特性 3</span>
-          <strong>自動即時存檔 ＋ 建議定期備份</strong>
-          <span>每輸入一格分數，左上角會顯示「✓ 已自動儲存 (時間)」，正常關機或斷網都不會消失。建議期中、期末完稿時順手點一下 <span class="ui-btn">💾 備份專案</span> 或 <span class="ui-btn">📚 匯出全部 Excel</span> 雙重留底。</span>
+          <strong>自動即時存檔 ＋ 定期備份</strong>
+          <span>每輸入一格分數，左上角會顯示「✓ 已自動儲存」。但這只是存在本機，<b>瀏覽器資料一旦被清除就沒有了</b>。建議開啟 <span class="ui-btn">🗄️ 自動備份</span>，並於期中、期末完稿時手動備份一次（詳見<a href="#unit-11">單元十一</a>）。</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">特性 4</span>
+          <strong>密碼與復原碼不能同時遺失</strong>
+          <span>成績經加密後，系統與作者都<b>無法</b>替您還原密碼。忘記密碼請用「復原碼」救回；兩者都遺失時，只能清除該位老師的工作區資料後重建（其他老師的資料不受影響），所以請務必妥善保存復原碼與備份檔。</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== UNIT 2 ==================== -->
+    <!-- ==================== UNIT 2 (個資版新增) ==================== -->
     <section class="unit-card" id="unit-2">
       <div class="unit-header">
         <span class="unit-tag">單元二</span>
+        <h3>🔑 老師登入、密碼保護與復原碼</h3>
+      </div>
+      <p>個資版每位老師都有<b>自己的「工作區」</b>：獨立的成績資料、獨立的密碼。即使同一台辦公室電腦有好幾位老師輪流使用，也不會看到彼此的學生名單與成績。</p>
+
+      <h4>1. 第一次使用：建立自己的名稱與密碼</h4>
+      <ol>
+        <li>打開網頁後，若這台電腦還沒有任何工作區，會直接出現「歡迎使用成績登錄系統」。</li>
+        <li>不確定為什麼要建立名稱與密碼時，可先按上方藍色按鈕「<b>ℹ️ 教師名稱及密碼建立說明</b>」，會展開簡短說明（名稱、密碼、復原碼、資料存放位置）。</li>
+        <li>輸入<b>自己的名稱</b>（例如「林老師」；名稱不可與同一台電腦上其他老師重複），再輸入兩次<b>密碼（至少 6 個字元）</b>。</li>
+        <li>按「<b>建立並開啟</b>」，系統會顯示一組 <b>20 碼復原碼</b>（格式像 <code>XXXXX-XXXXX-XXXXX-XXXXX</code>）。<b>這組碼只會顯示這一次</b>。</li>
+        <li>請按「下載成文字檔」或抄寫保存。下載檔名會自動帶上您的名稱，例如 <code>成績登錄系統_復原碼_林老師_20261214.txt</code>，多位老師共用電腦時才分得出是誰的。勾選「我已確實保存」後才能按「完成」。</li>
+      </ol>
+      
+      <figure class="manual-fig" id="fig-10">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 10</span>第一次使用：建立自己的名稱與密碼</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-10')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig10_create_workspace.png" width="1660" height="900" loading="lazy" alt="第一次使用：建立自己的名稱與密碼" onclick="openFigureLightbox('fig-10')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>先按「<b>教師名稱及密碼建立說明</b>」了解用意
+          <span class="fig-step-dot">2</span>輸入您自己的名稱
+          <span class="fig-step-dot">3</span>設定密碼（至少 6 個字元）
+          <span class="fig-step-dot">4</span>再輸入一次確認
+          <span class="fig-step-dot">5</span>不建議勾選「不設定密碼」（任何人都能打開）
+          <span class="fig-step-dot">6</span>按「建立並開啟」
+        </figcaption>
+      </figure>
+      
+      <figure class="manual-fig" id="fig-11">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 11</span>復原碼只會顯示一次，請下載或抄寫保存</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-11')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig11_recovery_code.png" width="1660" height="900" loading="lazy" alt="復原碼只會顯示一次，請下載或抄寫保存" onclick="openFigureLightbox('fig-11')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>復原碼只顯示這一次
+          <span class="fig-step-dot">2</span>可複製或下載成文字檔（檔名含老師名稱）
+          <span class="fig-step-dot">3</span>確實保存後才勾選並按「完成」
+        </figcaption>
+      </figure>
+
+      <div class="callout callout-danger">
+        <strong>🚨 復原碼請存在「別人拿不到」的地方</strong>
+        復原碼等同於備用密碼，<b>不要存在共用電腦的桌面或共用資料夾</b>。建議存進自己的雲端硬碟、隨身碟，或列印後收進抽屜。
+      </div>
+
+      <h4>2. 日常登入：先選老師，再輸入自己的密碼</h4>
+      <ol>
+        <li>開啟網頁會先出現「選擇老師」清單，<b>點自己的名稱</b>。</li>
+        <li>輸入自己的密碼按「解鎖」。選錯人可按「回上一頁」；新同事可按「＋ 新增老師工作區」建立自己的。</li>
+        <li>連續輸錯 3 次後，系統會讓您等待一小段時間才能再試。</li>
+      </ol>
+      
+      <figure class="manual-fig" id="fig-12">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 12</span>開啟後先選老師（每位老師資料各自獨立）</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-12')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig12_pick_teacher.png" width="1660" height="900" loading="lazy" alt="開啟後先選老師（每位老師資料各自獨立）" onclick="openFigureLightbox('fig-12')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>點選自己的名稱
+          <span class="fig-step-dot">2</span>新同事：新增自己的工作區
+        </figcaption>
+      </figure>
+      
+      <figure class="manual-fig" id="fig-13">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 13</span>輸入自己的密碼；忘記時可用復原碼</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-13')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig13_password_panel.png" width="1660" height="900" loading="lazy" alt="輸入自己的密碼；忘記時可用復原碼" onclick="openFigureLightbox('fig-13')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>輸入自己的密碼按「解鎖」
+          <span class="fig-step-dot">2</span>選錯人，回上一頁
+          <span class="fig-step-dot">3</span>忘記密碼：用復原碼救回
+        </figcaption>
+      </figure>
+
+      <h4>3. 離開座位／換人使用：切換老師／登出</h4>
+      <ul>
+        <li>用完請按上方 <span class="ui-btn">👤 老師名稱｜切換老師／登出</span>：畫面會立刻回到「選擇老師」，記憶體中的成績與金鑰同時清除，下一位老師才能接著使用。</li>
+        <li><b>閒置自動鎖定</b>：預設 10 分鐘沒有任何操作，畫面會自動鎖上，需重新輸入密碼（可在「🔒 個資保護」改成 5／10／30／60 分鐘或關閉）。</li>
+        <li>下一位老師打開同一個網址、<b>不需要</b>開無痕視窗：只會看到「選擇老師」清單，沒有密碼就看不到別人的資料。</li>
+      </ul>
+
+      <h4>4. 忘記密碼怎麼辦？</h4>
+      <ol>
+        <li>在輸入密碼的畫面點「<b>忘記密碼？用復原碼</b>」，輸入 20 碼復原碼。</li>
+        <li>驗證成功後設定一組新密碼，資料完整保留，並會產生一組新的復原碼（舊的作廢，請重新保存）。</li>
+        <li>若<b>密碼與復原碼都遺失</b>：只能選「清除全部資料」。此動作<b>只會刪除這位老師的工作區</b>，不影響其他老師；之後可建立新工作區，並載入先前備份的檔案（備份檔仍需原密碼才能開啟）。</li>
+      </ol>
+
+      <h4>5. 之後想修改：🔒 個資保護</h4>
+      <p>登入後點上方 <span class="ui-btn">🔒 個資保護</span>，可進行：</p>
+      <ul>
+        <li><b>修改工作區名稱</b>（備份與復原碼檔名會跟著改）。</li>
+        <li><b>修改密碼</b>、<b>重新產生復原碼</b>（需輸入目前密碼確認）。</li>
+        <li><b>設定閒置鎖定時間</b>；<b>刪除此工作區</b>（需密碼＋輸入名稱＋再次確認）。</li>
+        <li>若原本沒有設定密碼，可在這裡<b>補設密碼</b>，之後資料與備份都會加密。</li>
+      </ul>
+      
+      <figure class="manual-fig" id="fig-18">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 18</span>🔒 個資保護：改名、改密碼、復原碼與閒置鎖定</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-18')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig18_security_settings.png" width="1660" height="900" loading="lazy" alt="🔒 個資保護：改名、改密碼、復原碼與閒置鎖定" onclick="openFigureLightbox('fig-18')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>工作區名稱（可重新命名）
+          <span class="fig-step-dot">2</span>閒置幾分鐘自動鎖定
+          <span class="fig-step-dot">3</span>修改密碼
+          <span class="fig-step-dot">4</span>重新產生復原碼
+        </figcaption>
+      </figure>
+
+      <div class="callout callout-warn">
+        <strong>📌 使用須知</strong>
+        <ul style="margin:6px 0 0;">
+          <li>「選擇老師」清單上的<b>老師名稱是公開可見的</b>（資料才是加密的），請勿使用學生姓名或敏感字樣當作工作區名稱。</li>
+          <li>若勾選「不設定密碼」，該工作區的資料<b>不加密</b>，擁有這台電腦與瀏覽器的人都能開啟，共用電腦上不建議這麼做。</li>
+          <li>舊版使用者：第一次開啟個資版時，原有資料會自動變成名為「<b>原有資料</b>」的工作區，內容不遺失，可在「🔒 個資保護」中改名並補設密碼。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== UNIT 3 ==================== -->
+    <section class="unit-card" id="unit-3">
+      <div class="unit-header">
+        <span class="unit-tag">單元三</span>
         <h3>🗂️ 建立班級課程與多工作表（分頁）管理</h3>
       </div>
       <p>一位老師通常同時任教多個班級或多門實習／學科課程。系統底部設有像 Excel 一樣的<b>「工作表分頁列」</b>，讓您在同一個畫面統一管理整學期所有課程。</p>
@@ -934,9 +1085,9 @@
     </section>
 
     <!-- ==================== UNIT 3 ==================== -->
-    <section class="unit-card" id="unit-3">
+    <section class="unit-card" id="unit-4">
       <div class="unit-header">
-        <span class="unit-tag">單元三</span>
+        <span class="unit-tag">單元四</span>
         <h3>📥 匯入學生名單與座號自動轉換</h3>
       </div>
       <p>點擊上方工具列 <span class="ui-btn">📥 匯入學生名單</span>，系統支援三種快速建檔方式，並會<b>自動擷取學號最後兩位數字轉換為「座號」</b>：</p>
@@ -982,9 +1133,9 @@
     </section>
 
     <!-- ==================== UNIT 4 ==================== -->
-    <section class="unit-card" id="unit-4">
+    <section class="unit-card" id="unit-5">
       <div class="unit-header">
-        <span class="unit-tag">單元四</span>
+        <span class="unit-tag">單元五</span>
         <h3>⚙️ 自訂評量項目名稱與配分比例微調</h3>
       </div>
       <h4>1. 自訂每一個評量子欄名稱</h4>
@@ -1017,9 +1168,9 @@
     </section>
 
     <!-- ==================== UNIT 5 ==================== -->
-    <section class="unit-card" id="unit-5">
+    <section class="unit-card" id="unit-6">
       <div class="unit-header">
-        <span class="unit-tag">單元五</span>
+        <span class="unit-tag">單元六</span>
         <h3>⌨️ 日常成績輸入、特殊註記（缺／免／休）與整欄快速填分</h3>
       </div>
 
@@ -1063,9 +1214,9 @@
     </section>
 
     <!-- ==================== UNIT 6 ==================== -->
-    <section class="unit-card" id="unit-6">
+    <section class="unit-card" id="unit-7">
       <div class="unit-header">
-        <span class="unit-tag">單元六</span>
+        <span class="unit-tag">單元七</span>
         <h3>📋 整欄／多欄成績貼上與外部檔案批次匯入（含復原急救）</h3>
       </div>
       <p>若您已在其他 Excel、Google 表單測驗或線上學習平台算好成績，系統提供 <b>3 種完全不衝突的匯入方式</b>，可依手邊資料格式自由選用：</p>
@@ -1133,9 +1284,9 @@
     </section>
 
     <!-- ==================== UNIT 7 ==================== -->
-    <section class="unit-card" id="unit-7">
+    <section class="unit-card" id="unit-8">
       <div class="unit-header">
-        <span class="unit-tag">單元七</span>
+        <span class="unit-tag">單元八</span>
         <h3>🪪 原住民「原」分年級及格標準 &amp;「扣考」自動歸零</h3>
       </div>
 
@@ -1218,9 +1369,9 @@
     </section>
 
     <!-- ==================== UNIT 8 ==================== -->
-    <section class="unit-card" id="unit-8">
+    <section class="unit-card" id="unit-9">
       <div class="unit-header">
-        <span class="unit-tag">單元八</span>
+        <span class="unit-tag">單元九</span>
         <h3>🪄 期末學期總成績微調（自動回推）與邊緣救濟</h3>
       </div>
       <p>期末結算時，若老師想將差一點及格的學生微調拉升（例如 <code>58 ➔ 60</code> 分，或一年級原住民 <code>38 ➔ 40</code> 分），若只單改最後總分，紙本前面三大項加權小計加起來會跟總分對不攏。因此本系統內建<b>「自動回推平時／職業道德分數」</b>功能！</p>
@@ -1243,6 +1394,40 @@
         </div>
       </div>
 
+      <h4>🔒 考試成績一律鎖定（回推、補救、調降都適用）</h4>
+      <p>個資版為避免誤改正式考試分數，微調時<b>只會動「平時／職業道德」類欄位</b>：學科冊的<b>第 1、2 次期中考與期末考</b>，以及實習冊「相關知識」中的期中／期末／工安測驗，在調分視窗的下拉選單中呈<b>灰色無法選取</b>，也不會被自動回推動到。</p>
+      <ul>
+        <li>若目標分數無法僅靠平時欄位達成（例如已調到滿分 100 仍不夠），系統會顯示<b>目前最高／最低可達成的總分</b>，不會硬改考試分數。</li>
+        <li>勾選「允許連同其他非考試大項一併微調」時，也只會在非考試的大項之間分配。</li>
+      </ul>
+
+      <h4>⬇ 向下調降單一學生總成績</h4>
+      <ol>
+        <li>點該生的「學期成績」格，在目標分數輸入<b>比目前低</b>的分數（例如 94 ➔ 85），或按 <span class="ui-btn">-1</span> <span class="ui-btn">-2</span> <span class="ui-btn">-5</span> 快速鈕。</li>
+        <li>預覽區會出現紅色「⬇ 調降」提示：<b>只會調整這一位學生</b>的平時／職業道德欄位，<b>不會動到其他同學</b>；分數<b>不會低於 0</b>。</li>
+        <li>可在「調整原因」欄簡述理由（選填），會一併寫入<a href="#unit-11">調分紀錄</a>。</li>
+        <li>按「套用微調」前，系統會再確認「影響 1 位學生」。</li>
+      </ol>
+      
+      <figure class="manual-fig" id="fig-17">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 17</span>向下調降：只動這位學生的平時欄位，考試成績不動</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-17')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig17_lower_total.png" width="1660" height="900" loading="lazy" alt="向下調降：只動這位學生的平時欄位，考試成績不動" onclick="openFigureLightbox('fig-17')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>輸入較低的目標分數＝調降
+          <span class="fig-step-dot">2</span>紅色調降提示：只調整這一位
+          <span class="fig-step-dot">3</span>填寫調整原因（選填）
+          <span class="fig-step-dot">4</span>考試成績欄位呈灰色鎖定
+        </figcaption>
+      </figure>
+
+      <div class="callout callout-warn">
+        <strong>👥 影響多位學生的操作會先確認人數</strong>
+        「全部補救及格」、批次加減分、全部還原等會改到多位學生的功能，按下前都會顯示<b>「影響 N 位學生」</b>的確認視窗，且可用 <span class="ui-btn">↩ 復原</span> 退回。每一筆調整都會記錄在 <span class="ui-btn">🧾 調分紀錄</span>。
+      </div>
+
       <figure class="manual-fig" id="fig-08">
         <div class="manual-fig-bar">
           <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 8</span>點擊學生「學期成績」格開啟自動回推微調與邊緣救濟步驟</div>
@@ -1260,10 +1445,10 @@
     </section>
 
     <!-- ==================== UNIT 9 ==================== -->
-    <section class="unit-card" id="unit-9">
+    <section class="unit-card" id="unit-10">
       <div class="unit-header">
-        <span class="unit-tag">單元九</span>
-        <h3>🖨️ A4 橫式列印 / 存成 PDF、匯出 Excel 與跨電腦備份</h3>
+        <span class="unit-tag">單元十</span>
+        <h3>🖨️ A4 橫式列印 / 存成 PDF 與匯出 Excel</h3>
       </div>
 
       <h4>1. 列印前 3 個版面開關（位於統計列右側）</h4>
@@ -1289,7 +1474,7 @@
         </li>
       </ol>
 
-      <h4>3. 複製純分數到校務系統、匯出 Excel 與專案備份</h4>
+      <h4>3. 複製純分數到校務系統、匯出 Excel 與備份</h4>
       <ul>
         <li><span class="ui-btn light">📋 複製成績到校務系統</span>（表格左下方）：專為校務系統貼上設計，點開後可逐項一鍵複製<b>純分數（不含表頭、學號與姓名，一行一位學生）</b>：
           <ul>
@@ -1299,7 +1484,7 @@
           </ul>
         </li>
         <li><span class="ui-btn">📤 匯出本表 Excel</span> / <span class="ui-btn">📚 匯出全部 Excel</span>：直接產生標準 <code>.xlsx</code> 檔，內含完整框線、A4 橫式列印設定，以及真正的 Excel <code>AVERAGE</code>、<code>ROUND</code> 與 <code>扣考</code> 動態公式！</li>
-        <li><span class="ui-btn">💾 備份專案</span> / <span class="ui-btn">📂 載入備份</span>：將目前所有分頁打包下載成單一 <code>.json</code> 備份檔，可存於雲端硬碟或隨身碟，換任何電腦載入就能 100% 原貌接續編輯。</li>
+        <li><span class="ui-btn">💾 備份專案</span> / <span class="ui-btn">📂 載入備份</span>：將目前所有分頁打包成 <code>.json</code> 備份檔（檔名會帶老師名稱），詳見<a href="#unit-11">單元十一：備份、自動備份與調分紀錄</a>。</li>
       </ul>
 
       <figure class="manual-fig" id="fig-09">
@@ -1318,16 +1503,102 @@
       </figure>
     </section>
 
-    <!-- ==================== UNIT 10 ==================== -->
-    <section class="unit-card" id="unit-10">
+    <!-- ==================== UNIT 11 (個資版新增) ==================== -->
+    <section class="unit-card" id="unit-11">
       <div class="unit-header">
-        <span class="unit-tag">單元十</span>
+        <span class="unit-tag">單元十一</span>
+        <h3>💾 備份、自動備份與調分紀錄</h3>
+      </div>
+      <p>資料只存在這台電腦的瀏覽器裡，<b>備份是唯一的保險</b>。個資版提供手動備份、自動備份，並自動提醒您太久沒備份。</p>
+      
+      <figure class="manual-fig" id="fig-14">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 14</span>個資版新增的工具列：調分紀錄、自動備份、個資保護與老師切換</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-14')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig14_toolbar_new.png" width="1660" height="900" loading="lazy" alt="個資版新增的工具列：調分紀錄、自動備份、個資保護與老師切換" onclick="openFigureLightbox('fig-14')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>目前登入的老師／離座請按這裡切換或登出
+          <span class="fig-step-dot">2</span>距上次備份幾天（超過 7 天會變紅色警示）
+          <span class="fig-step-dot">3</span>🧾 調分紀錄
+          <span class="fig-step-dot">4</span>🗄️ 自動備份設定
+          <span class="fig-step-dot">5</span>🔒 個資保護（密碼／復原碼）
+        </figcaption>
+      </figure>
+
+      <h4>1. 手動備份與載入</h4>
+      <ul>
+        <li><span class="ui-btn">💾 備份專案</span>：下載 <code>.json</code> 備份檔。<b>檔名含老師名稱與學年度</b>，例如 <code>成績登錄系統備份_林老師_115學年_20261214.json</code>，同一台電腦多位老師備份時才不會混淆。</li>
+        <li>若該工作區已設定密碼，備份檔會<b>自動加密</b>（檔名為「成績登錄系統加密備份_…」），載入時需輸入該老師當時的密碼。</li>
+        <li><span class="ui-btn">📂 載入備份</span>：選擇備份檔還原。載入會<b>取代目前工作區的全部資料</b>（可先備份目前資料再載入）；若備份來自較新版本的系統，會拒絕載入並提示更新。</li>
+      </ul>
+
+      <h4>2. 🗄️ 自動備份（建議開啟）</h4>
+      
+      <figure class="manual-fig" id="fig-15">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 15</span>🗄️ 自動備份：指定資料夾，或每天自動下載一份</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-15')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig15_backup_settings.png" width="1660" height="900" loading="lazy" alt="🗄️ 自動備份：指定資料夾，或每天自動下載一份" onclick="openFigureLightbox('fig-15')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>目前備份狀態（距上次備份多久）
+          <span class="fig-step-dot">2</span>寫入指定資料夾（需 Chrome／Edge）
+          <span class="fig-step-dot">3</span>備援：每天自動下載一份（所有瀏覽器可用）
+          <span class="fig-step-dot">4</span>隨時手動備份、或從備份資料夾還原
+        </figcaption>
+      </figure>
+      <ul>
+        <li><b>寫入指定資料夾（建議）</b>：在 Chrome／Edge 按「選擇／更換備份資料夾」，建議選<b>雲端硬碟同步資料夾</b>或隨身碟。之後每次編輯約 20 秒內會自動寫入「<code>成績登錄系統_自動備份_老師名稱_最新.json</code>」，並每天另存一份帶日期的檔案。瀏覽器重新開啟後可能需要重新授權資料夾，依畫面提示按「允許」即可。</li>
+        <li><b>每天自動下載一份（預設備援）</b>：不支援資料夾寫入的瀏覽器，或不想選資料夾時使用；每天第一次存檔時自動下載一份，檔案會出現在瀏覽器「下載」資料夾。</li>
+        <li><b>不自動備份</b>：只靠手動，風險最高，不建議。</li>
+        <li>可按「<b>從備份資料夾還原最近一次備份</b>」把資料救回；若有密碼保護，需輸入密碼。</li>
+        <li>啟用密碼後，自動備份檔也一律加密。</li>
+      </ul>
+
+      <h4>3. 備份提醒</h4>
+      <ul>
+        <li>左上角顯示「距上次備份 N 天」，<b>超過 7 天且資料有變動</b>時會轉為紅色警示。</li>
+        <li>關閉分頁／瀏覽器時，若資料自上次備份後有變動且已超過 7 天沒備份，瀏覽器會跳出「確定離開？」提醒。</li>
+        <li>若瀏覽器空間不足導致存檔失敗，系統也會提醒，請立即手動備份。</li>
+      </ul>
+
+      <h4>4. 🧾 調分紀錄（稽核）</h4>
+      <p>只要用<b>回推、補救及格、調降、批次加減分、指定總分、還原</b>改到分數，系統都會留下一筆紀錄：<b>時間、座號、姓名、操作、欄位、調整前、調整後、原因</b>。</p>
+      
+      <figure class="manual-fig" id="fig-16">
+        <div class="manual-fig-bar">
+          <div class="manual-fig-title"><span class="manual-fig-badge">實機圖解 16</span>🧾 調分紀錄：所有改分都有跡可循，可匯出 CSV</div>
+          <button type="button" class="manual-fig-zoom-btn" onclick="openFigureLightbox('fig-16')">🔍 點擊放大圖片</button>
+        </div>
+        <img src="manual_images/fig16_audit_log.png" width="1660" height="900" loading="lazy" alt="🧾 調分紀錄：所有改分都有跡可循，可匯出 CSV" onclick="openFigureLightbox('fig-16')">
+        <figcaption>
+          <span class="fig-step-dot">1</span>可切換只看目前工作表
+          <span class="fig-step-dot">2</span>每次改分的時間、學生、欄位、改前改後與原因
+          <span class="fig-step-dot">3</span>匯出 CSV 備查
+        </figcaption>
+      </figure>
+      <ul>
+        <li>按 <span class="ui-btn">匯出 CSV</span> 可下載紀錄供教務處或家長查詢；CSV 含學號與姓名，屬於個資，請妥善保管。</li>
+        <li>紀錄會一併存在專案備份檔中；「復原／重做」<b>不會</b>刪除已寫入的紀錄。最多保留最近 5000 筆。</li>
+      </ul>
+
+      <div class="callout callout-tip">
+        <strong>✅ 建議的備份習慣</strong>
+        ① 第一次使用就開啟「🗄️ 自動備份」並選擇雲端硬碟資料夾；② 每次期中、期末登錄完成後，再手動「💾 備份專案」一份存到隨身碟；③ 復原碼與備份檔<b>分開存放</b>。
+      </div>
+    </section>
+
+    <!-- ==================== UNIT 12 ==================== -->
+    <section class="unit-card" id="unit-12">
+      <div class="unit-header">
+        <span class="unit-tag">單元十二</span>
         <h3>❓ 常見問題 Q&amp;A（疑難排解速查）</h3>
       </div>
 
       <div class="qa-item">
-        <div class="qa-q">Q1：我在學校辦公室電腦打了一半，回家打開同一個網址怎麼是空白的？</div>
-        <div class="qa-a">為保護學生個資，資料只存在您辦公室那台電腦的瀏覽器裡，不會自動上傳雲端。只要在辦公室電腦點上方 <b>「💾 備份專案」</b> 把 <code>.json</code> 檔存進雲端硬碟或 LINE 傳給自己，回家打開網址點 <b>「📂 載入備份」</b> 選該檔案，所有分頁與成績就會一秒出現！</div>
+        <div class="qa-q">Q1：我在學校辦公室電腦打了一半，回家打開同一個網址怎麼是空白的（或沒有我的名字）？</div>
+        <div class="qa-a">為保護學生個資，資料只存在您辦公室那台電腦的瀏覽器裡，不會自動上傳雲端。只要在辦公室電腦點上方 <b>「💾 備份專案」</b> 把 <code>.json</code> 檔存進雲端硬碟或 LINE 傳給自己，回家打開網址，先「建立自己的工作區」，再點 <b>「📂 載入備份」</b> 選該檔案（加密備份需輸入原密碼），所有分頁與成績就會出現！</div>
       </div>
 
       <div class="qa-item">
@@ -1353,6 +1624,40 @@
       <div class="qa-item">
         <div class="qa-q">Q6：已經匯出成 Excel (.xlsx) 檔了，下次要繼續改成績，可以載入 .xlsx 還是要載入 .json？</div>
         <div class="qa-a">若要「完整還原所有分頁、原住民年級設定與微調前快照紀錄」繼續在網頁編輯，請使用 <b>「💾 備份專案 (.json)」</b> 與 <b>「📂 載入備份」</b> 最完整；匯出的 <code>.xlsx</code> 則是方便繳交教務處電子檔或在 Microsoft Excel 中開啟使用。</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">Q7：我忘記密碼了怎麼辦？</div>
+        <div class="qa-a">在輸入密碼畫面點「忘記密碼？用復原碼」，輸入建立工作區時保存的 20 碼復原碼，即可重設新密碼，資料不會遺失。若復原碼也遺失，只能清除該位老師的工作區後重建，再用備份檔還原（備份檔仍需原密碼）。系統無法代為還原密碼，詳見<a href="#unit-2">單元二</a>。</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q8：同一台電腦下一位老師要用，需要開無痕視窗嗎？</div>
+        <div class="qa-a">不需要。請按上方「👤 老師名稱｜切換老師／登出」，畫面會回到「選擇老師」，下一位老師選自己的名稱、輸入自己的密碼即可。每位老師資料各自獨立加密，看不到彼此的成績。若老師忘了登出，閒置 10 分鐘也會自動鎖定。</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q9：我清除了瀏覽器資料（或換了瀏覽器），成績不見了？</div>
+        <div class="qa-a">成績存在瀏覽器本機，清除「網站資料」或改用另一個瀏覽器就看不到了。請建立工作區後用「📂 載入備份」或「🗄️ 自動備份」資料夾裡的「最新.json」還原。這也是請您務必開啟自動備份的原因。</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q10：為什麼調分時考試成績欄位是灰色的、無法選？</div>
+        <div class="qa-a">為避免誤改正式考試成績，總分微調／補救及格／調降只會調整「平時、職業道德」類欄位；學科冊的期中考、期末考與實習冊「相關知識」中的期中／期末／工安測驗一律鎖定。若目標分數靠平時欄位仍達不到，系統會顯示目前可達成的分數範圍。</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q11：調降某位學生的分數，會不會影響其他同學？</div>
+        <div class="qa-a">不會。調降只針對您點選的那一位學生，其他同學分數不動，且分數不會低於 0。操作會記錄在「🧾 調分紀錄」，並可匯出 CSV 備查。</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q12：備份檔、復原碼檔案有一堆，要怎麼分辨是誰的？</div>
+        <div class="qa-a">所有備份檔與復原碼檔名都自動帶有老師（工作區）名稱，例如「成績登錄系統備份_林老師_115學年_日期.json」、「成績登錄系統_復原碼_林老師_日期.txt」。若想更改，可在「🔒 個資保護」重新命名工作區。</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q13：舊版（沒有密碼）的資料還在嗎？</div>
+        <div class="qa-a">還在。第一次開啟個資版時，舊資料會自動成為名為「原有資料」的工作區，選它即可進入；建議立刻到「🔒 個資保護」改名並設定密碼，並先做一次手動備份。</div>
       </div>
     </section>
   </main>

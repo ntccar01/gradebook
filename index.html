@@ -1439,6 +1439,63 @@
       page-break-inside: avoid;
     }
   }
+
+  /* ===== 新增：提示訊息、鎖定畫面、備份／安全設定 ===== */
+  .toast-host {
+    position: fixed; right: 16px; bottom: 16px; z-index: 3000;
+    display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto; background: #1f2937; color: #fff; padding: 10px 14px; border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: 13.5px; line-height: 1.5; white-space: pre-line;
+    border-left: 5px solid #60a5fa; cursor: pointer;
+  }
+  .toast.success { border-left-color: #22c55e; }
+  .toast.error { border-left-color: #ef4444; background: #7f1d1d; }
+  .toast.warn { border-left-color: #f59e0b; }
+
+  .lock-overlay {
+    position: fixed; inset: 0; z-index: 5000; background: #0f172a;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .lock-card {
+    background: #fff; border-radius: 12px; padding: 24px; width: min(440px, 100%);
+    display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  }
+  .lock-card h2 { margin: 0; color: var(--primary); font-size: 20px; }
+  .lock-card input { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; box-sizing: border-box; margin-bottom: 8px; }
+  .lock-card .btn { width: 100%; justify-content: center; }
+  .lock-hint { margin: 0; color: #475569; font-size: 13.5px; }
+  .lock-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 13px; }
+  .lock-msg { color: var(--danger); font-weight: 700; min-height: 1.3em; font-size: 13.5px; }
+  .lock-danger { background: var(--danger-bg); border: 1px solid #fca5a5; color: #7f1d1d; padding: 10px; border-radius: 8px; font-size: 13px; line-height: 1.6; margin-bottom: 8px; }
+  body.gb-locked > *:not(#lockOverlay):not(#toastHost):not(script) { display: none !important; }
+  @media print { .lock-overlay, .toast-host { display: none !important; } }
+
+  .recovery-code {
+    font-family: ui-monospace, Consolas, monospace; font-size: 22px; font-weight: 800; letter-spacing: 1px;
+    text-align: center; padding: 14px; background: #f1f5f9; border: 2px dashed #94a3b8; border-radius: 8px; user-select: all;
+  }
+  .sec-section { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .sec-section h4 { margin: 0; color: var(--primary); font-size: 14.5px; }
+  .sec-section input[type=password], .sec-section input[type=text], .sec-section select { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+  .sec-note { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .sec-warn { font-size: 12.5px; color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; border-radius: 6px; padding: 8px; line-height: 1.6; }
+  .sec-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .backup-old { color: #b91c1c !important; font-weight: 700; }
+
+  .ws-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; max-height: 50vh; overflow: auto; }
+  .ws-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; cursor: pointer; font-size: 15px; text-align: left; }
+  .ws-item:hover, .ws-item:focus { background: var(--primary-light); border-color: var(--primary); outline: none; }
+  .ws-name { font-weight: 700; color: var(--primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-lock { font-size: 12px; color: #64748b; white-space: nowrap; }
+
+  .ws-help-btn { width: 100%; margin: 0 0 10px; padding: 8px 10px; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .ws-help-btn:hover { background: #dbeafe; }
+  .ws-help-box { margin: 0 0 12px; padding: 10px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; line-height: 1.65; color: #334155; text-align: left; }
+  .ws-help-box ul { margin: 6px 0 6px; padding-left: 18px; }
+  .ws-help-box a { color: #1d4ed8; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -1462,6 +1519,7 @@
     <span class="brand-badge">東專高職部</span>
     <h1>網頁式成績登錄系統</h1>
     <span class="save-status" id="saveStatus">✓ 已自動儲存</span>
+    <span class="save-status" id="backupStatus" title="距離上次下載或寫入備份檔的時間"></span>
   </div>
   <div class="toolbar-actions">
     <button class="btn btn-light" id="btnTopUndo" onclick="performUndo()" disabled title="復原上一步變更 (Ctrl+Z)">↩ 復原</button>
@@ -1472,6 +1530,10 @@
     <button class="btn btn-light" onclick="exportExcelWorkbook(false)" title="匯出目前工作表為標準 Excel (.xlsx)">📤 匯出本表 Excel</button>
     <button class="btn btn-light" onclick="exportExcelWorkbook(true)" title="將所有工作表打包成單一多頁籤 Excel (.xlsx)">📚 匯出全部 Excel</button>
     <button class="btn btn-light" onclick="exportJsonBackup()" title="下載完整專案備份檔 (.json)">💾 備份專案</button>
+    <button class="btn btn-light" onclick="openAuditModal()" title="查看並匯出回推、補救、調降等分數異動紀錄">🧾 調分紀錄</button>
+    <button class="btn btn-light" onclick="openBackupModal()" title="自動備份方式與備份資料夾">🗄️ 自動備份</button>
+    <button class="btn btn-light" onclick="openSecurityModal()" title="密碼保護、閒置自動鎖定、復原碼">🔒 個資保護</button>
+    <button class="btn btn-light" id="btnSwitchWs" onclick="switchWorkspace()" style="display:none;" title="離開座位或換人使用時按這裡：清除畫面資料並回到選擇老師畫面">👤 <span id="wsNameLabel"></span>｜切換老師／登出</button>
     <button class="btn btn-light" onclick="document.getElementById('jsonRestoreInput').click()" title="載入先前的專案備份檔 (.json)">📂 載入備份</button>
     <input type="file" id="jsonRestoreInput" accept=".json" style="display:none" onchange="handleJsonRestore(event)">
     <button class="btn btn-light" onclick="togglePrintPreview(true)" title="在螢幕上預覽 A4 橫式列印效果">👁️ 預覽版面</button>
@@ -1695,7 +1757,10 @@
           <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(1)">+1 分</button>
           <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(2)">+2 分</button>
           <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(-1)">-1 分</button>
+          <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(-2)">-2 分</button>
+          <button class="btn btn-outline btn-sm" onclick="stepQuickTargetScore(-5)">-5 分</button>
         </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">要調降也可直接輸入較低的分數：只會改動這一位學生的平時／職業道德等欄位，期中、期末與測驗成績不會被更動；分數不會低於 0。</div>
       </div>
 
       <div class="form-row">
@@ -1725,8 +1790,13 @@
         </div>
         <label class="chk-label" style="font-size:12.5px;">
           <input type="checkbox" id="chkAllowCrossCat" onchange="previewSingleBackcalc()">
-          若該大項調至滿分 100（或 0 分）仍不足以達成目標分數時，允許自動連同其他已填分大項一併微調
+          若該大項調至滿分 100（或 0 分）仍不足以達成目標分數時，允許自動連同其他非考試大項一併微調（期中／期末／測驗成績不會被更動）
         </label>
+      </div>
+
+      <div class="form-row">
+        <label>調整原因（選填，會寫入調分紀錄）：</label>
+        <input type="text" id="adjReasonInput" maxlength="80" placeholder="例如：補考通過、成績登錄更正、依導師協商結果" style="width:100%;">
       </div>
 
       <div class="preview-box" id="singleAdjPreviewResult"></div>
@@ -1985,14 +2055,181 @@
   </div>
 </div>
 
+<!-- ===== 調分稽核紀錄 ===== -->
+<div class="modal-backdrop" id="auditModal">
+  <div class="modal-box" style="max-width:980px;">
+    <div class="modal-header">
+      <h3>🧾 調分紀錄（回推／補救及格／調降／全班加減分／指定總分／還原）</h3>
+      <button class="modal-close" onclick="closeModal('auditModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <label class="chk-label"><input type="checkbox" id="auditOnlyThisSheet" onchange="onAuditFilterChange()"> 只看目前工作表</label>
+        <span id="auditInfo" style="color:var(--muted);font-size:12.5px;"></span>
+      </div>
+      <div id="auditTableHost" style="max-height:52vh;overflow:auto;"></div>
+      <div style="font-size:12px;color:var(--muted);">紀錄會一併存在專案備份檔中。「復原／重做」不會刪除紀錄；匯出的 CSV 含學號姓名，屬個資，請妥善保管。</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="exportAuditCsv()">📤 匯出 CSV</button>
+      <button class="btn btn-outline" onclick="closeModal('auditModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 自動備份設定 ===== -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal-box" style="max-width:640px;">
+    <div class="modal-header">
+      <h3>🗄️ 自動備份</h3>
+      <button class="modal-close" onclick="closeModal('backupModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="backupModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('backupModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 個資保護設定 ===== -->
+<div class="modal-backdrop" id="securityModal">
+  <div class="modal-box" style="max-width:640px;">
+    <div class="modal-header">
+      <h3>🔒 個資保護（密碼加密、閒置鎖定、復原碼）</h3>
+      <button class="modal-close" onclick="closeModal('securityModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="securityModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('securityModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 復原碼顯示 ===== -->
+<div class="modal-backdrop" id="recoveryCodeModal">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-header">
+      <h3>🔑 請保存您的復原碼</h3>
+    </div>
+    <div class="modal-body">
+      <div class="preview-box" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:600;">
+        忘記密碼時，只有「復原碼」能救回資料。此碼只會顯示這一次，系統不會幫您保存。請抄寫或下載後，存放在別人拿不到的地方（不要放在這台共用電腦的桌面）。
+      </div>
+      <div id="recoveryCodeText" class="recovery-code"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="copyRecoveryCode()">📋 複製</button>
+        <button class="btn btn-outline" onclick="downloadRecoveryCode()">⬇ 下載成文字檔</button>
+      </div>
+      <label class="chk-label"><input type="checkbox" id="recoveryCodeSavedChk" onchange="document.getElementById('btnRecoveryCodeDone').disabled = !this.checked"> 我已妥善保存復原碼</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="btnRecoveryCodeDone" disabled onclick="closeRecoveryCodeModal()">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 還原加密備份：輸入密碼 ===== -->
+<div class="modal-backdrop" id="restorePwModal">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-header">
+      <h3>🔐 這是加密的備份檔</h3>
+      <button class="modal-close" onclick="closeModal('restorePwModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div>請輸入建立此備份時使用的「密碼」或「復原碼」：</div>
+      <input type="password" id="restorePwInput" autocomplete="off" style="width:100%;" onkeydown="if(event.key==='Enter')confirmEncryptedRestore()">
+      <div id="restorePwErr" style="color:var(--danger);font-weight:700;min-height:1.2em;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('restorePwModal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmEncryptedRestore()">解密並還原</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 選擇老師／鎖定畫面 ===== -->
+<div id="lockOverlay" class="lock-overlay" style="display:none;">
+  <div class="lock-card">
+    <h2 id="lockTitle">🔒 成績登錄系統</h2>
+    <p class="lock-hint" id="lockHint"></p>
+
+    <div id="lockPanelPick" style="display:none;">
+      <div id="wsPickerList" class="ws-list"></div>
+      <button class="btn btn-outline" onclick="wsShowCreate(false)">＋ 新增老師工作區</button>
+      <div class="sec-note" style="margin-top:8px;">每位老師各有自己的資料與密碼，彼此看不到對方的成績。若要離開座位，請按上方「切換老師／登出」。</div>
+    </div>
+
+    <div id="lockPanelCreate" style="display:none;">
+      <button type="button" class="ws-help-btn" onclick="wsToggleHelp(this)" aria-expanded="false">ℹ️ 教師名稱及密碼建立說明</button>
+      <div class="ws-help-box" style="display:none;">
+        <b>為什麼要先建立名稱與密碼？</b>
+        <ul>
+          <li><b>名稱</b>：同一台電腦可能有好幾位老師使用。每位老師建立自己的「工作區」，成績資料各自獨立，彼此看不到對方的學生名單與分數。</li>
+          <li><b>密碼</b>：成績含學生個資，設定密碼後資料會加密存放在這台電腦的瀏覽器中；沒有密碼，別人即使打開同一個網頁也讀不到。</li>
+          <li><b>復原碼</b>：建立後會給您一組 20 碼復原碼，忘記密碼時靠它救回資料。<b>只顯示一次</b>，請下載或抄寫保存在別人拿不到的地方。</li>
+          <li>資料<b>只存在這台電腦</b>，不會上傳到網路。換電腦請用「💾 備份專案」搬移。</li>
+          <li>名稱會顯示在「選擇老師」清單上，請勿使用學生姓名。用完請按「切換老師／登出」。</li>
+        </ul>
+        <a href="manual.html#unit-2" target="_blank" rel="noopener">📖 看完整圖文說明 →</a>
+      </div>
+      <input type="text" id="wsNewName" placeholder="您的名稱（例如：王老師）" maxlength="20" autocomplete="off">
+      <div id="wsPwFields">
+        <input type="password" id="wsNewPw1" placeholder="設定密碼（至少 6 個字元）" autocomplete="new-password">
+        <input type="password" id="wsNewPw2" placeholder="再輸入一次密碼" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitCreateWorkspace()">
+        <div class="sec-note" style="margin-bottom:8px;">建立後會給您一組「復原碼」，忘記密碼時可用它救回資料，請務必保存。</div>
+      </div>
+      <label class="chk-label" style="font-size:12.5px;margin-bottom:8px;"><input type="checkbox" id="wsNoPw" onchange="wsToggleNoPw()"> 不設定密碼（任何人都能打開，不建議）</label>
+      <button class="btn btn-primary" onclick="submitCreateWorkspace()">建立並開啟</button>
+      <div class="lock-links"><a href="#" id="wsCreateBack" onclick="wsShowPicker();return false;">← 返回選擇老師</a></div>
+    </div>
+
+    <div id="lockPanelPw" style="display:none;">
+      <input type="password" id="lockPwInput" placeholder="輸入密碼" autocomplete="off" onkeydown="if(event.key==='Enter')submitUnlock()">
+      <button class="btn btn-primary" onclick="submitUnlock()">解鎖</button>
+      <div class="lock-links">
+        <a href="#" onclick="wsShowPicker();return false;">← 切換老師</a>
+        <a href="#" onclick="showLockPanel('recover');return false;">忘記密碼？使用復原碼</a>
+      </div>
+    </div>
+
+    <div id="lockPanelRecover" style="display:none;">
+      <input type="text" id="lockRecoverCode" placeholder="復原碼（例如 ABCDE-FGHJK-…）" autocomplete="off">
+      <input type="password" id="lockRecoverPw1" placeholder="設定新密碼（至少 6 個字元）" autocomplete="new-password">
+      <input type="password" id="lockRecoverPw2" placeholder="再輸入一次新密碼" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitRecoveryUnlock()">
+      <button class="btn btn-primary" onclick="submitRecoveryUnlock()">用復原碼解鎖並設定新密碼</button>
+      <div class="lock-links">
+        <a href="#" onclick="showLockPanel('pw');return false;">← 返回輸入密碼</a>
+        <a href="#" onclick="showLockPanel('reset');return false;">密碼和復原碼都遺失了…</a>
+      </div>
+    </div>
+
+    <div id="lockPanelReset" style="display:none;">
+      <div class="lock-danger">
+        <b>密碼與復原碼都遺失時，這位老師的加密資料無法救回。</b><br>
+        您只能刪除「這一位老師」的工作區並重新建立（<b>其他老師的資料不受影響</b>），之後再用「📂 載入備份」還原（若有未加密的備份檔，或還記得該加密備份當時的密碼）。<br>
+        此操作無法復原；請確認這是您自己的工作區。
+      </div>
+      <input type="text" id="lockResetConfirm" placeholder="請輸入「清除全部資料」四個字以確認" autocomplete="off">
+      <button class="btn btn-danger" onclick="submitLockReset()">刪除此工作區的資料</button>
+      <div class="lock-links"><a href="#" onclick="showLockPanel('pw');return false;">← 返回，我再想想</a><a href="#" onclick="wsShowPicker();return false;">切換老師</a></div>
+    </div>
+
+    <div id="lockMsg" class="lock-msg"></div>
+  </div>
+</div>
+
+<!-- ===== 提示訊息（取代 alert） ===== -->
+<div id="toastHost" class="toast-host no-print" aria-live="polite" role="status"></div>
 <script>
 /* =========================================================================
    國立臺東專科學校附設高職部｜網頁式成績登錄系統
    Single-File Offline-Ready Application (Auto-Save + Back-Calculation + Pure-JS XLSX + A4 Landscape Print)
    ========================================================================= */
 
-const STORAGE_KEY = 'ntc_vocational_gradebook_v1';
+let STORAGE_KEY = 'ntc_vocational_gradebook_v1';   // 會依「目前選擇的老師工作區」改寫，見 24-workspaces.js
 const DEFAULT_SCHOOL = '國立臺東專科學校附設高職部';
+const STATE_SCHEMA_VERSION = 2;      // 資料格式版本：改動儲存結構時 +1，並在 STATE_MIGRATIONS 補遷移函式
+const AUDIT_MAX_ENTRIES = 5000;      // 調分稽核紀錄上限（超過時刪除最舊者）
 
 let appState = null;
 let activeFilterMode = 'all'; // 'all' | 'makeup' (40~59) | 'deadfail' (<40) | 'rescue' (55~59)
@@ -2003,8 +2240,8 @@ let lastBackcalcPlan = null;
 let editingColRef = null; // { catIdx, colIdx }
 
 // Persistent Undo / Redo stacks (saved in sessionStorage so F5 refresh keeps Undo history!)
-const UNDO_SESSION_KEY = 'ntc_gradebook_undo_stack_v1';
-const REDO_SESSION_KEY = 'ntc_gradebook_redo_stack_v1';
+let UNDO_SESSION_KEY = 'ntc_gradebook_undo_stack_v1';
+let REDO_SESSION_KEY = 'ntc_gradebook_redo_stack_v1';
 let undoStack = [];
 let redoStack = [];
 let undoToastTimer = null;
@@ -2018,6 +2255,7 @@ let msiCurrentMatrix = null;
 let msiHeaderRowIdx = 0;
 
 function loadUndoSession() {
+  if (typeof secIsEnabled === 'function' && secIsEnabled()) return;   // 啟用密碼保護時不把復原記錄（含成績）留在 sessionStorage
   try {
     if (typeof sessionStorage !== 'undefined') {
       const u = sessionStorage.getItem(UNDO_SESSION_KEY);
@@ -2032,6 +2270,7 @@ function loadUndoSession() {
 }
 
 function saveUndoSession() {
+  if (typeof secIsEnabled === 'function' && secIsEnabled()) { updateUndoRedoButtonsDOM(); return; }
   try {
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.setItem(UNDO_SESSION_KEY, JSON.stringify(undoStack));
@@ -2606,29 +2845,40 @@ function getUnusedColIds(sheet) {
 // ----- Persistence -----
 function saveState() {
   const el = document.getElementById('saveStatus');
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  if (!appState) return false;   // 已鎖定或尚未載入時不寫入，避免覆蓋既有資料
+  const stamp = () => {
     const now = new Date();
-    const t = [now.getHours(), now.getMinutes(), now.getSeconds()]
-      .map(n => String(n).padStart(2, '0')).join(':');
+    return [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+  };
+  try {
+    if (typeof secIsEnabled === 'function' && secIsEnabled()) {
+      secPersistEncrypted();     // 非同步加密寫入；失敗時由該函式顯示紅色警示
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+    lastSaveFailed = false;
     if (el) {
       el.style.background = '';
       el.style.color = '';
-      el.textContent = `✓ 已自動儲存 (${t})`;
+      el.textContent = `✓ 已自動儲存 (${stamp()})`;
     }
+    if (typeof onStateSaved === 'function') onStateSaved();
     return true;
   } catch (e) {
     console.error('Auto-save failed:', e);
+    lastSaveFailed = true;
     if (el) {
       el.style.background = '#dc2626';
       el.style.color = '#ffffff';
       el.textContent = '⚠️ 本機自動儲存失敗！請立即點「💾 備份專案」下載留底';
     }
+    if (typeof notify === 'function') notify('⚠️ 本機自動儲存失敗（可能是瀏覽器儲存空間已滿或無痕模式）。請立即點「💾 備份專案」下載留底，否則關閉網頁後資料會遺失。', 'error');
     return false;
   }
 }
 
 function validateAndNormalizeState(parsed) {
+  parsed = migrateState(parsed);
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.sheets) || parsed.sheets.length === 0) {
     throw new Error('備份檔案格式不正確（找不到有效工作表陣列）');
   }
@@ -2736,7 +2986,9 @@ function validateAndNormalizeState(parsed) {
   const activeSheetId = cleanSheets.some(s => s.id === requestedActive) ? requestedActive : cleanSheets[0].id;
 
   return {
-    version: '1.0',
+    version: '2.0',
+    schemaVersion: STATE_SCHEMA_VERSION,
+    auditLog: cleanAuditLog(parsed.auditLog),
     activeSheetId,
     seatPadZero: parsed.seatPadZero !== undefined ? Boolean(parsed.seatPadZero) : true,
     printOptions: {
@@ -2748,25 +3000,16 @@ function validateAndNormalizeState(parsed) {
   };
 }
 
-function loadInitialState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      appState = validateAndNormalizeState(parsed);
-      return;
-    }
-  } catch (e) {
-    console.warn('Could not load saved state, initializing default.', e);
-  }
-
+function createDefaultAppState() {
   const sheet1 = createSheet('practical', {}, 27);
   sheet1.tabName = '實習成績冊1';
   const sheet2 = createSheet('academic', {}, 20);
   sheet2.tabName = '學科成績冊1';
 
-  appState = {
-    version: '1.0',
+  return {
+    version: '2.0',
+    schemaVersion: STATE_SCHEMA_VERSION,
+    auditLog: [],
     activeSheetId: sheet1.id,
     seatPadZero: true,
     printOptions: {
@@ -2776,9 +3019,67 @@ function loadInitialState() {
     },
     sheets: [sheet1, sheet2]
   };
+}
+
+function loadInitialState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.ntcEnc) {
+        // 已加密的資料必須經解鎖流程讀取；絕不能在此以預設資料覆蓋。
+        appState = null;
+        return;
+      }
+      appState = validateAndNormalizeState(parsed);
+      return;
+    }
+  } catch (e) {
+    console.warn('Could not load saved state, initializing default.', e);
+    try {
+      // 讀取失敗時先把原始內容另存一份，避免被新的預設資料覆蓋而永久遺失。
+      const bad = localStorage.getItem(STORAGE_KEY);
+      if (bad) localStorage.setItem(STORAGE_KEY + '_unreadable_copy', bad);
+      setTimeout(() => { if (typeof notify === 'function') notify('⚠️ 上次儲存的資料無法讀取（可能已損毀）。已為您保留原始內容的副本，並建立空白專案；請改用「載入備份」還原。', 'error'); }, 600);
+    } catch (_) { /* ignore */ }
+  }
+
+  appState = createDefaultAppState();
   saveState();
 }
 
+// ----- 資料格式版本與遷移 -----
+// 規則：每次改動 appState 的儲存結構，就把 STATE_SCHEMA_VERSION 加 1，
+// 並在下表補上「從舊版升到下一版」的函式。舊備份檔載入時會自動逐版升級。
+const STATE_MIGRATIONS = {
+  // v1（無 schemaVersion 欄位的舊資料）→ v2：新增調分稽核紀錄
+  1: (s) => {
+    s.auditLog = Array.isArray(s.auditLog) ? s.auditLog : [];
+    return s;
+  }
+};
+
+function getStateSchemaVersion(parsed) {
+  const n = Number(parsed && parsed.schemaVersion);
+  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
+}
+
+function migrateState(parsed) {
+  if (!parsed || typeof parsed !== 'object') return parsed;
+  let v = getStateSchemaVersion(parsed);
+  if (v > STATE_SCHEMA_VERSION) {
+    throw new Error(`此備份由較新版本的系統產生（資料版本 ${v}），目前網頁只支援到版本 ${STATE_SCHEMA_VERSION}。請改用最新版網頁開啟。`);
+  }
+  let s = JSON.parse(JSON.stringify(parsed));
+  while (v < STATE_SCHEMA_VERSION) {
+    const fn = STATE_MIGRATIONS[v];
+    if (!fn) throw new Error(`找不到從資料版本 ${v} 升級的方法。`);
+    s = fn(s);
+    v += 1;
+    s.schemaVersion = v;
+  }
+  return s;
+}
 // ----- Full Render Pipeline -----
 function renderAll() {
   applyPrintBodyClasses();
@@ -3365,7 +3666,7 @@ function renderScoreCell(rIdx, colId, val, navCol, stu, tdExtraCls = '', passThr
     <td class="${tdExtraCls.trim()}">
       <input type="text" inputmode="decimal" class="cell-input ${clsInfo.inputCls}"
         data-r="${rIdx}" data-navc="${navCol}" data-colid="${colId}"
-        value="${escHtml(val)}"
+        value="${escHtml(val)}" title="${escHtml(scoreProblemText(val))}" ${clsInfo.inputCls.includes('score-invalid') ? 'aria-invalid="true"' : ''}
         oninput="handleScoreInput(${rIdx}, '${colId}', this)"
         onkeydown="handleGridKeydown(event, ${rIdx}, ${navCol})"
         onpaste="handleGridPaste(event, ${rIdx}, '${colId}', false)">
@@ -3524,6 +3825,9 @@ function handleScoreInput(rIdx, colId, inputEl) {
   // Update visual styling of this input & print span immediately
   const clsInfo = getScoreVisualClass(val, stu, colId, th.pass);
   inputEl.className = `cell-input ${clsInfo.inputCls}`;
+  const problem = scoreProblemText(val);
+  inputEl.title = problem;
+  if (problem) inputEl.setAttribute('aria-invalid', 'true'); else inputEl.removeAttribute('aria-invalid');
   const printSpan = inputEl.parentElement.querySelector('.cell-print-val');
   if (printSpan) {
     printSpan.textContent = val;
@@ -3999,7 +4303,7 @@ function trimEmptyStudentRows() {
   const sheet = getActiveSheet();
   const active = sheet.students.filter(stu => isStudentActiveRow(stu, computeStudentGrades(sheet, stu)));
   if (active.length === 0) {
-    alert('目前尚無任何學生資料可保留。');
+    notify('目前尚無任何學生資料可保留。');
     return;
   }
   sheet.students = active;
@@ -4517,6 +4821,15 @@ function writeAdminClipboard(text, isStillCurrent) {
 //   OPTION B: AUTOMATIC BACK-CALCULATION ENGINE (自動回推平時/職業道德分數)
 // =========================================================================
 
+// 考試成績鎖定：回推、補救及格、調降一律不得更動這些大項的分數。
+//   學科成績冊：期中考、期末考（大項 0、1）；實習成績冊：相關知識（期中測驗、期末測驗、工安測驗，大項 2）。
+function getLockedExamCatIdxs(sheet) {
+  return sheet && sheet.type === 'academic' ? [0, 1] : [2];
+}
+function isLockedExamCat(sheet, catIdx) {
+  return getLockedExamCatIdxs(sheet).includes(catIdx);
+}
+
 /**
  * Finds clean integer scores in [0, 100] for target columns so that:
  * 1. Exact formula ROUND(S1 + S2 + S3, 0) === targetFinal
@@ -4527,6 +4840,9 @@ function solveBackcalculation(sheet, stu, targetFinal, catIdx, colOption = 'auto
   const target = Math.max(0, Math.min(100, roundHalfUp(Number(targetFinal))));
   const cat = sheet.categories[catIdx];
   const wCat = Number(cat.weight) || 0;
+  if (isLockedExamCat(sheet, catIdx)) {
+    return { ok: false, reason: `「${cat.title}」屬於考試成績，系統不會自動調整。請改選「平時／作業／職業道德」等項目，或勾選「連同其他大項一併微調」（仍不會動到考試成績）。` };
+  }
   if (wCat <= 0) {
     return { ok: false, reason: `「${cat.title}」配分比例為 0%，無法用於回推分數。` };
   }
@@ -4693,12 +5009,21 @@ function distributeIntegerSum(baseArr, targetSum) {
 }
 
 function solveCrossCategoryBackcalc(sheet, stu, target) {
-  // Gather active columns across all categories (ensure at least 1 col per category if needed)
-  const catColGroups = sheet.categories.map(cat => {
+  // 跨大項調整：只動「平時／作業／職業道德／實習技能」等非考試大項；考試大項（見 getLockedExamCatIdxs）原分數不動。
+  const lockedIdx = new Set(getLockedExamCatIdxs(sheet));
+  const lockedWeighted = {};
+  const catColGroups = sheet.categories.map((cat, idx) => {
     const filled = cat.cols.filter(col => {
       const p = parseCellScore(stu.scores[col.id]);
       return p.kind === 'number' || p.kind === 'absent';
     });
+    if (lockedIdx.has(idx)) {
+      // 鎖定的大項：以目前實際分數計算固定貢獻值，不納入可調欄位
+      let sum = 0;
+      filled.forEach(col => { sum += parseCellScore(stu.scores[col.id]).val; });
+      lockedWeighted[idx] = filled.length > 0 ? (sum / filled.length) * ((Number(cat.weight) || 0) / 100) : 0;
+      return [];
+    }
     if (filled.length > 0) return filled;
     const named = cat.cols.filter(c => (c.name || '').trim() !== '');
     return named.length > 0 ? [named[0]] : [cat.cols[0]];
@@ -4714,15 +5039,17 @@ function solveCrossCategoryBackcalc(sheet, stu, target) {
     let total = 0;
     sheet.categories.forEach((cat, idx) => {
       const cols = catColGroups[idx];
+      if (cols.length === 0) { total += lockedWeighted[idx] || 0; return; }
       const avg = cols.reduce((acc, c) => acc + map[c.id], 0) / cols.length;
       total += avg * ((Number(cat.weight) || 0) / 100);
     });
     return total;
   };
 
-  // Prioritize default daily/ethics category first, then others
+  // 優先調整預設的平時／職業道德大項，再依序動用其他非考試大項
   const defaultCatIdx = sheet.type === 'practical' ? 1 : 2;
-  const orderCats = [defaultCatIdx, ...sheet.categories.map((_, i) => i).filter(i => i !== defaultCatIdx)];
+  const orderCats = [defaultCatIdx, ...sheet.categories.map((_, i) => i).filter(i => i !== defaultCatIdx)]
+    .filter(i => !lockedIdx.has(i));
 
   let guard = 0;
   while (roundHalfUp(evalTotal(curMap)) !== target && guard++ < 5000) {
@@ -4761,15 +5088,24 @@ function solveCrossCategoryBackcalc(sheet, stu, target) {
       usedCrossCat: true
     };
   }
-  return { ok: false, reason: '即使跨大項調整（0~100分範圍），仍無法達到該目標總分（請檢查配分比例總和是否為 100%）。' };
+  // 無法達成：算出「考試成績不動」時可到達的範圍，讓老師知道最低／最高能調到幾分
+  const lowMap = {}, highMap = {};
+  Object.keys(curMap).forEach(k => { lowMap[k] = 0; highMap[k] = 100; });
+  const minFinal = roundHalfUp(evalTotal(lowMap));
+  const maxFinal = roundHalfUp(evalTotal(highMap));
+  return {
+    ok: false,
+    minFinal,
+    maxFinal,
+    reason: `考試成績（期中／期末／測驗）不會被更動，其餘項目全部調整後，學期成績只能落在 ${minFinal} ~ ${maxFinal} 分，無法達到 ${target} 分。`
+  };
 }
-
 // ----- Single Student Adjust Modal UI -----
 function openSingleAdjustModal(rIdx) {
   const sheet = getActiveSheet();
   const stu = sheet.students[rIdx];
   if (isExamBanned(stu)) {
-    alert('此生目前備註為「扣考」，學期總成績依規定自動標註為 0 分。\n若需微調成績，請先將該生備註欄由「扣考」改回「空白」。');
+    notify('此生目前備註為「扣考」，學期總成績依規定自動標註為 0 分。\n若需微調成績，請先將該生備註欄由「扣考」改回「空白」。');
     return;
   }
   editingStudentIdx = rIdx;
@@ -4792,9 +5128,12 @@ function openSingleAdjustModal(rIdx) {
   // Populate category select (default: practical -> 1 職業道德, academic -> 2 作業/平時)
   const catSel = document.getElementById('adjTargetCatSelect');
   const defCatIdx = sheet.type === 'practical' ? 1 : 2;
-  catSel.innerHTML = sheet.categories.map((c, idx) =>
-    `<option value="${idx}" ${idx === defCatIdx ? 'selected' : ''}>${escHtml(c.title)}（佔 ${c.weight}%）</option>`
-  ).join('');
+  catSel.innerHTML = sheet.categories.map((c, idx) => {
+    const locked = isLockedExamCat(sheet, idx);
+    return `<option value="${idx}" ${idx === defCatIdx ? 'selected' : ''} ${locked ? 'disabled' : ''}>${escHtml(c.title)}（佔 ${c.weight}%）${locked ? '｜考試成績・鎖定不調整' : ''}</option>`;
+  }).join('');
+  const reasonEl = document.getElementById('adjReasonInput');
+  if (reasonEl) reasonEl.value = '';
 
   populateAdjTargetColSelect();
   document.getElementById('chkAllowCrossCat').checked = false;
@@ -4889,6 +5228,10 @@ function previewSingleBackcalc() {
   }
 
   applyBtn.disabled = false;
+  const curFinalNow = computeStudentGrades(sheet, stu).finalScore;
+  const dirTxt = (curFinalNow !== null && roundHalfUp(targetVal) < curFinalNow)
+    ? `<div style="margin-bottom:6px;padding:6px 8px;border-radius:6px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-weight:700;">⬇ 調降：${curFinalNow} → ${roundHalfUp(targetVal)} 分。只會調整此學生的平時／職業道德等欄位，期中、期末與測驗成績不會被更動。</div>`
+    : '';
   // Build before/after diff table
   const colNameLookup = {};
   sheet.categories.forEach(cat => cat.cols.forEach((c, idx) => {
@@ -4906,6 +5249,7 @@ function previewSingleBackcalc() {
   }
 
   previewEl.innerHTML = `
+    ${dirTxt}
     <div style="margin-bottom:6px; font-weight:700; color:var(--success);">
       ✅ 回推試算成功！調整後加權總和 = ${plan.totalExact.toFixed(2)} → 四捨五入學期成績 = <b>${roundHalfUp(targetVal)}</b> 分
       ${plan.paperMatches ? '（紙本小計相加亦 100% 吻合）' : ''}
@@ -4932,8 +5276,19 @@ function applySingleAdjustment() {
   const sheet = getActiveSheet();
   const stu = sheet.students[editingStudentIdx];
   if (!stu) return;
-  pushUndoSnapshot('微調單一學生學期總分');
   const target = roundHalfUp(Number(document.getElementById('adjTargetScore').value));
+  const reasonEl = document.getElementById('adjReasonInput');
+  const reason = reasonEl ? reasonEl.value.trim() : '';
+  // 以「尚未套用目前微調」的原始狀態作為比較基準
+  const preStu = cloneStudentWithRestoredSnapshot(stu);
+  const curFinal = computeStudentGrades(sheet, stu).finalScore;
+  const isLowering = curFinal !== null && target < curFinal;
+  if (isLowering) {
+    const who = `${stu.seatNo ? stu.seatNo + '號 ' : ''}${stu.name || stu.studentId || '此學生'}`;
+    if (!confirm(`確定要把「${who}」的學期總成績由 ${curFinal} 分調降為 ${target} 分嗎？\n\n影響 1 位學生；只調整其平時／職業道德等欄位，期中、期末與測驗成績不會變動。\n此操作會寫入調分紀錄，之後仍可用「還原原始分數」復原。`)) return;
+  }
+  pushUndoSnapshot('微調單一學生學期總分');
+  const auditBefore = auditSnap(sheet, stu);
 
   // First restore any prior backcalc snapshot cleanly so original baseline is never lost
   if (stu.adjustment?.mode === 'backcalc' && stu.adjustment.snapshotScores) {
@@ -4968,9 +5323,12 @@ function applySingleAdjustment() {
     };
   }
 
+  const action = singleAdjMode === 'override' ? 'override' : (isLowering ? 'lower' : 'backcalc');
+  auditCommit(sheet, stu, auditBefore, action, reason);
   saveState();
   closeModal('singleAdjustModal');
   renderAll();
+  notify(isLowering ? `已調降為 ${target} 分，並寫入調分紀錄。` : `已調整為 ${target} 分，並寫入調分紀錄。`, 'success');
 }
 
 function restoreStudentOriginalScores(idx = null) {
@@ -4978,6 +5336,7 @@ function restoreStudentOriginalScores(idx = null) {
   const rIdx = idx !== null ? idx : editingStudentIdx;
   const stu = sheet.students[rIdx];
   if (!stu || !stu.adjustment) return;
+  const auditBefore = auditSnap(sheet, stu);
 
   if (stu.adjustment.mode === 'backcalc' && stu.adjustment.snapshotScores) {
     for (const [colId, oldVal] of Object.entries(stu.adjustment.snapshotScores)) {
@@ -4986,6 +5345,7 @@ function restoreStudentOriginalScores(idx = null) {
     }
   }
   stu.adjustment = { mode: 'none', targetScore: null, originalRawFinal: null, snapshotScores: null };
+  auditCommit(sheet, stu, auditBefore, 'restore', '');
   saveState();
   if (idx === null) closeModal('singleAdjustModal');
   renderAll();
@@ -5042,7 +5402,7 @@ function renderBorderlineRescueList() {
   `;
 }
 
-function rescueStudentToPass(rIdx) {
+function rescueStudentToPass(rIdx, pushUndo = true) {
   const sheet = getActiveSheet();
   const stu = sheet.students[rIdx];
   if (isExamBanned(stu)) return false;
@@ -5052,10 +5412,12 @@ function rescueStudentToPass(rIdx) {
   const workingStu = cloneStudentWithRestoredSnapshot(stu);
   const plan = solveBackcalculation(sheet, workingStu, targetPass, defCatIdx, 'auto_filled', true);
   if (!plan.ok) {
-    alert(`學生 ${stu.name} 無法自動回推至 ${targetPass} 分：${plan.reason}`);
+    notify(`學生 ${stu.name} 無法自動回推至 ${targetPass} 分：${plan.reason}`);
     return false;
   }
 
+  if (pushUndo) pushUndoSnapshot('補救至及格');
+  const auditBefore = auditSnap(sheet, stu);
   if (stu.adjustment?.mode === 'backcalc' && stu.adjustment.snapshotScores) {
     for (const [colId, oldVal] of Object.entries(stu.adjustment.snapshotScores)) {
       if (oldVal === '') delete stu.scores[colId];
@@ -5074,6 +5436,7 @@ function rescueStudentToPass(rIdx) {
     originalRawFinal: origFinal,
     snapshotScores: snapshot
   };
+  auditCommit(sheet, stu, auditBefore, 'rescue', `補救至及格 ${targetPass} 分`);
   saveState();
   renderAll();
   renderBorderlineRescueList();
@@ -5082,15 +5445,27 @@ function rescueStudentToPass(rIdx) {
 
 function rescueAllBorderlineToPass() {
   const sheet = getActiveSheet();
+  const affected = [];
+  sheet.students.forEach((stu) => {
+    if (stu.excluded || isExamBanned(stu)) return;
+    const g = computeStudentGrades(sheet, stu);
+    if (g.finalScore !== null && g.finalScore >= g.thresholds.rescueMin && g.finalScore < g.thresholds.pass) {
+      affected.push(`${stu.seatNo ? stu.seatNo + '號 ' : ''}${stu.name || stu.studentId || '(未填姓名)'}：${g.finalScore} → ${g.thresholds.pass}`);
+    }
+  });
+  if (affected.length === 0) { notify('目前沒有需要補救的學生。'); return; }
+  const preview = affected.slice(0, 12).join('\n') + (affected.length > 12 ? `\n…… 另有 ${affected.length - 12} 位` : '');
+  if (!confirm(`即將調整 ${affected.length} 位學生的平時／職業道德等分數（考試成績不動）：\n\n${preview}\n\n每筆變動都會寫入調分紀錄，確定執行？`)) return;
+  pushUndoSnapshot('全部邊緣學生補救至及格');
   let count = 0;
   sheet.students.forEach((stu, rIdx) => {
     if (stu.excluded || isExamBanned(stu)) return;
     const g = computeStudentGrades(sheet, stu);
     if (g.finalScore !== null && g.finalScore >= g.thresholds.rescueMin && g.finalScore < g.thresholds.pass) {
-      if (rescueStudentToPass(rIdx)) count++;
+      if (rescueStudentToPass(rIdx, false)) count++;
     }
   });
-  alert(`已完成 ${count} 位邊緣學生自動回推至及格分數！`);
+  notify(`已完成 ${count} 位邊緣學生自動回推至及格分數！`);
 }
 
 function applyBatchDeltaBackcalc() {
@@ -5099,6 +5474,11 @@ function applyBatchDeltaBackcalc() {
   const sheet = getActiveSheet();
   const defCatIdx = sheet.type === 'practical' ? 1 : 2;
   let updated = 0;
+  const eligible = sheet.students.filter(stu => !stu.excluded && !isExamBanned(stu) &&
+    computeStudentGrades(sheet, cloneStudentWithRestoredSnapshot(stu)).calcRoundedFinal !== null).length;
+  if (eligible === 0) { notify('本表沒有可調整的學生。'); return; }
+  if (!confirm(`即將對全班 ${eligible} 位學生的總分${delta > 0 ? '加' : '減'} ${Math.abs(delta)} 分，並調整其平時／職業道德等欄位（考試成績不動）。\n\n影響 ${eligible} 位學生，每筆變動都會寫入調分紀錄。確定執行？`)) return;
+  pushUndoSnapshot('全班加減分（自動回推）');
 
   sheet.students.forEach((stu) => {
     if (stu.excluded || isExamBanned(stu)) return;
@@ -5110,6 +5490,7 @@ function applyBatchDeltaBackcalc() {
     const plan = solveBackcalculation(sheet, workingStu, target, defCatIdx, 'auto_filled', true);
     if (!plan.ok) return;
 
+    const auditBefore = auditSnap(sheet, stu);
     if (stu.adjustment?.mode === 'backcalc' && stu.adjustment.snapshotScores) {
       for (const [colId, oldVal] of Object.entries(stu.adjustment.snapshotScores)) {
         if (oldVal === '') delete stu.scores[colId];
@@ -5127,17 +5508,22 @@ function applyBatchDeltaBackcalc() {
       originalRawFinal: baseG.calcRoundedFinal,
       snapshotScores: snapshot
     };
+    auditCommit(sheet, stu, auditBefore, 'batch-delta', `全班${delta > 0 ? '加' : '減'} ${Math.abs(delta)} 分`);
     updated++;
   });
 
   saveState();
   renderAll();
   renderBorderlineRescueList();
-  alert(`已對全班 ${updated} 位學生完成總分 ${delta > 0 ? '+' + delta : delta} 分之自動回推！`);
+  notify(`已對全班 ${updated} 位學生完成總分 ${delta > 0 ? '+' + delta : delta} 分之自動回推！`);
 }
 
 function restoreAllStudentsOriginal() {
-  if (!confirm('確定要將本表所有學生還原至微調前的原始分數嗎？')) return;
+  const sheet0 = getActiveSheet();
+  const n = sheet0.students.filter(st => st.adjustment && st.adjustment.mode !== 'none').length;
+  if (n === 0) { notify('本表沒有已微調的學生。'); return; }
+  if (!confirm(`確定要將本表 ${n} 位已微調學生還原至微調前的原始分數嗎？（影響 ${n} 位學生，並寫入調分紀錄）`)) return;
+  pushUndoSnapshot('全部還原原始分數');
   const sheet = getActiveSheet();
   sheet.students.forEach((_, idx) => restoreStudentOriginalScores(idx));
   renderBorderlineRescueList();
@@ -5216,7 +5602,7 @@ async function handleSingleColFileUpload(event) {
       applySingleColFileSelection();
     }
   } catch (err) {
-    alert('讀取檔案失敗：' + err.message);
+    notify('讀取檔案失敗：' + err.message);
   }
 }
 
@@ -5489,7 +5875,7 @@ function applyColQuickFill(onlyEmpty) {
   if (!editingColRef) return;
   const val = Number(document.getElementById('colQuickFillVal').value);
   if (!Number.isFinite(val) || val < 0 || val > 100) {
-    alert('請輸入 0 ~ 100 的分數！');
+    notify('請輸入 0 ~ 100 的分數！');
     return;
   }
   const sheet = getActiveSheet();
@@ -5618,7 +6004,7 @@ async function handleMsiFileUpload(event) {
     document.getElementById('msiPasteTextarea').value = '';
     setupMsiMatrix(msiWorkbookSheets[0].matrix);
   } catch (err) {
-    alert('讀取成績檔失敗：' + err.message);
+    notify('讀取成績檔失敗：' + err.message);
   }
 }
 
@@ -5642,7 +6028,7 @@ function handleMsiTextareaInput() {
 
 function setupMsiMatrix(matrix) {
   if (!matrix || matrix.length < 2) {
-    alert('資料列數不足（請至少包含表頭列與 1 列學生成績）');
+    notify('資料列數不足（請至少包含表頭列與 1 列學生成績）');
     return;
   }
   msiCurrentMatrix = matrix;
@@ -6227,13 +6613,13 @@ async function handleRosterFileUpload(event) {
     renderImportPreviewBox();
   } catch (err) {
     console.error(err);
-    alert('檔案讀取失敗：' + err.message + '\n建議您也可以直接在 Excel 選取學號與姓名，複製貼上至文字框！');
+    notify('檔案讀取失敗：' + err.message + '\n建議您也可以直接在 Excel 選取學號與姓名，複製貼上至文字框！');
   }
 }
 
 function confirmRosterImport() {
   if (parsedImportRows.length === 0) {
-    alert('目前沒有可匯入的名單資料！');
+    notify('目前沒有可匯入的名單資料！');
     return;
   }
   const sheet = getActiveSheet();
@@ -6920,44 +7306,62 @@ function buildStoreZip(files) {
 }
 
 // ----- JSON Project Backup & Restore -----
-function exportJsonBackup() {
-  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-  const sheet = getActiveSheet();
-  const fname = `成績登錄系統備份_${sheet.meta.academicYear || ''}學年_${todaySlash().replace(/\//g, '')}.json`;
-  triggerBlobDownload(blob, fname);
-}
+// exportJsonBackup 已移至 21-backup.js（支援加密備份與備份時間記錄）
+
+let pendingEncryptedBackup = null;
 
 function handleJsonRestore(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = (e) => {
-    const prevSnapshotJson = JSON.stringify(appState);
-    try {
-      const parsed = JSON.parse(e.target.result);
-      const cleanState = validateAndNormalizeState(parsed);
-      appState = cleanState;
-      // Clear stale pre-restore undo/redo snapshots so Undo won't clobber newly loaded backup
-      undoStack = [];
-      redoStack = [];
-      lastCellEditSnapKey = null;
-      hideUndoToast();
-      saveUndoSession();
-      renderAll();
-      const savedOk = saveState();
-      if (savedOk) {
-        alert(`成功載入備份！共還原 ${appState.sheets.length} 個工作表。`);
-      } else {
-        alert(`已載入 ${appState.sheets.length} 個工作表至畫面，但寫入瀏覽器本機儲存失敗（可能為無痕限制或空間不足），關閉網頁前請務必點「備份專案」或「匯出 Excel」保存！`);
-      }
-    } catch (err) {
-      appState = JSON.parse(prevSnapshotJson);
-      renderAll();
-      alert('載入備份失敗：' + err.message);
-    }
-  };
+  reader.onload = (e) => { restoreFromBackupText(String(e.target.result)); };
   reader.readAsText(file, 'utf-8');
   event.target.value = '';
+}
+
+// 備份文字 → 判斷是否加密 → 還原
+async function restoreFromBackupText(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (err) {
+    notify('載入備份失敗：檔案不是有效的備份檔（' + err.message + '）', 'error');
+    return;
+  }
+  if (parsed && parsed.ntcEncBackup) {
+    pendingEncryptedBackup = parsed;
+    document.getElementById('restorePwInput').value = '';
+    document.getElementById('restorePwErr').textContent = '';
+    openModal('restorePwModal');
+    setTimeout(() => document.getElementById('restorePwInput').focus(), 50);
+    return;
+  }
+  restoreFromParsed(parsed);
+}
+
+function restoreFromParsed(parsed) {
+  const prevSnapshotJson = JSON.stringify(appState);
+  try {
+    const cleanState = validateAndNormalizeState(parsed);
+    appState = cleanState;
+    // Clear stale pre-restore undo/redo snapshots so Undo won't clobber newly loaded backup
+    undoStack = [];
+    redoStack = [];
+    lastCellEditSnapKey = null;
+    hideUndoToast();
+    saveUndoSession();
+    renderAll();
+    const savedOk = saveState();
+    if (savedOk) {
+      notify(`成功載入備份！共還原 ${appState.sheets.length} 個工作表。`, 'success');
+    } else {
+      notify(`已載入 ${appState.sheets.length} 個工作表至畫面，但寫入瀏覽器本機儲存失敗（可能為無痕限制或空間不足），關閉網頁前請務必點「備份專案」或「匯出 Excel」保存！`, 'error');
+    }
+  } catch (err) {
+    appState = JSON.parse(prevSnapshotJson);
+    renderAll();
+    notify('載入備份失敗：' + err.message, 'error');
+  }
 }
 
 function triggerBlobDownload(blob, fileName) {
@@ -7024,10 +7428,1224 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// =========================================================================
+//   調分稽核紀錄（回推、補救及格、調降總成績、全班加減分、指定總分、還原）
+//   每次改動分數或學期總成績，都會寫入 appState.auditLog，可匯出 CSV 備查。
+// =========================================================================
+const AUDIT_ACTION_LABELS = {
+  backcalc: '回推微調（調升）',
+  lower: '調降總成績',
+  rescue: '補救及格',
+  'batch-delta': '全班加減分',
+  override: '指定學期總分',
+  restore: '還原原始分數'
+};
+
+function auditColLabelMap(sheet) {
+  const map = {};
+  sheet.categories.forEach(cat => cat.cols.forEach((c, idx) => {
+    map[c.id] = `${cat.title}－${(c.name || '').trim() || ('欄位' + (idx + 1))}`;
+  }));
+  return map;
+}
+
+// 調整前先拍快照
+function auditSnap(sheet, stu) {
+  return { scores: Object.assign({}, stu.scores), final: computeStudentGrades(sheet, stu).finalScore };
+}
+
+// 調整後比對差異並寫入紀錄；回傳寫入筆數
+function auditCommit(sheet, stu, snap, action, reason = '') {
+  if (!appState) return 0;
+  if (!Array.isArray(appState.auditLog)) appState.auditLog = [];
+  const labels = auditColLabelMap(sheet);
+  const after = computeStudentGrades(sheet, stu);
+  const t = new Date().toISOString();
+  const base = {
+    t, action,
+    sheetId: sheet.id,
+    sheet: sheet.tabName || '',
+    seat: stu.seatNo || '',
+    sid: stu.studentId || '',
+    name: stu.name || '',
+    totalBefore: snap.final === null || snap.final === undefined ? '' : String(snap.final),
+    totalAfter: after.finalScore === null || after.finalScore === undefined ? '' : String(after.finalScore),
+    reason: String(reason || '')
+  };
+  const ids = new Set([...Object.keys(snap.scores), ...Object.keys(stu.scores)]);
+  let n = 0;
+  for (const id of ids) {
+    const b = String(snap.scores[id] ?? '');
+    const a = String(stu.scores[id] ?? '');
+    if (a === b) continue;
+    appState.auditLog.push({ ...base, col: labels[id] || id, before: b, after: a });
+    n++;
+  }
+  if (base.totalBefore !== base.totalAfter) {
+    appState.auditLog.push({ ...base, col: '學期總成績', before: base.totalBefore, after: base.totalAfter });
+    n++;
+  }
+  if (appState.auditLog.length > AUDIT_MAX_ENTRIES) {
+    appState.auditLog.splice(0, appState.auditLog.length - AUDIT_MAX_ENTRIES);
+  }
+  return n;
+}
+
+function cleanAuditLog(raw) {
+  if (!Array.isArray(raw)) return [];
+  const s = (v) => String(v ?? '');
+  const out = raw.filter(e => e && typeof e === 'object').map(e => ({
+    t: s(e.t), action: s(e.action), sheetId: s(e.sheetId), sheet: s(e.sheet), seat: s(e.seat), sid: s(e.sid),
+    name: s(e.name), col: s(e.col), before: s(e.before), after: s(e.after),
+    totalBefore: s(e.totalBefore), totalAfter: s(e.totalAfter), reason: s(e.reason)
+  }));
+  return out.length > AUDIT_MAX_ENTRIES ? out.slice(out.length - AUDIT_MAX_ENTRIES) : out;
+}
+
+function formatAuditTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso || '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+let auditFilterThisSheet = true;
+
+function openAuditModal() {
+  const chk = document.getElementById('auditOnlyThisSheet');
+  if (chk) chk.checked = auditFilterThisSheet;
+  renderAuditTable();
+  openModal('auditModal');
+}
+
+function onAuditFilterChange() {
+  const chk = document.getElementById('auditOnlyThisSheet');
+  auditFilterThisSheet = Boolean(chk && chk.checked);
+  renderAuditTable();
+}
+
+function getAuditRowsForView() {
+  const log = (appState && appState.auditLog) || [];
+  const sheet = getActiveSheet();
+  return auditFilterThisSheet ? log.filter(e => e.sheetId === sheet.id) : log;
+}
+
+function renderAuditTable() {
+  const rows = getAuditRowsForView();
+  const host = document.getElementById('auditTableHost');
+  const info = document.getElementById('auditInfo');
+  if (!host) return;
+  if (info) info.textContent = `共 ${rows.length} 筆（全部工作表合計 ${((appState && appState.auditLog) || []).length} 筆，最多保留 ${AUDIT_MAX_ENTRIES} 筆）`;
+  if (rows.length === 0) {
+    host.innerHTML = '<div class="preview-box" style="color:var(--muted);">目前沒有調分紀錄。之後每次使用回推、補救及格、調降、全班加減分、指定總分或還原，都會自動記錄在這裡。</div>';
+    return;
+  }
+  const show = rows.slice(-300).reverse();
+  host.innerHTML = `<table class="mini-table"><thead><tr><th>時間</th><th>座號</th><th>姓名</th><th>操作</th><th>欄位</th><th>調整前</th><th>調整後</th><th>原因</th></tr></thead><tbody>${
+    show.map(e => `<tr><td>${escHtml(formatAuditTime(e.t))}</td><td>${escHtml(e.seat)}</td><td>${escHtml(e.name)}</td><td>${escHtml(AUDIT_ACTION_LABELS[e.action] || e.action)}</td><td>${escHtml(e.col)}</td><td>${escHtml(e.before === '' ? '(空白)' : e.before)}</td><td><b>${escHtml(e.after === '' ? '(空白)' : e.after)}</b></td><td>${escHtml(e.reason)}</td></tr>`).join('')
+  }</tbody></table>${rows.length > 300 ? '<div style="margin-top:6px;color:var(--muted);font-size:12px;">畫面僅顯示最新 300 筆，完整內容請匯出 CSV。</div>' : ''}`;
+}
+
+function csvCell(v) {
+  const s = String(v ?? '');
+  // 避免試算表把以 = + - @ 開頭的文字當成公式執行
+  const safe = /^[=+\-@]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? "'" + s : s;
+  const needQuote = safe.includes('"') || /[,\r\n]/.test(safe);
+  return needQuote ? '"' + safe.split('"').join('""') + '"' : safe;
+}
+
+function exportAuditCsv() {
+  const rows = getAuditRowsForView();
+  if (rows.length === 0) { notify('目前沒有可匯出的調分紀錄。'); return; }
+  const head = ['時間', '工作表', '座號', '學號', '姓名', '操作類型', '欄位', '調整前', '調整後', '學期總分(前)', '學期總分(後)', '原因'];
+  const lines = [head.map(csvCell).join(',')];
+  for (const e of rows) {
+    lines.push([formatAuditTime(e.t), e.sheet, e.seat, e.sid, e.name, AUDIT_ACTION_LABELS[e.action] || e.action,
+      e.col, e.before, e.after, e.totalBefore, e.totalAfter, e.reason].map(csvCell).join(','));
+  }
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  triggerBlobDownload(blob, `調分紀錄_${todaySlash().replace(/\//g, '')}.csv`);
+  notify(`已匯出 ${rows.length} 筆調分紀錄（CSV 含學號姓名，請妥善保管）。`, 'success');
+}
+// =========================================================================
+//   資料遺失防護：備份狀態、關閉分頁提醒、自動備份（資料夾 / 自動下載備援）、從備份資料夾還原
+// =========================================================================
+let BACKUP_IDB_KEY = 'backupDir';
+let BACKUP_META_KEY = 'ntc_gradebook_backup_meta_v1';   // 每台電腦／瀏覽器各自的備份狀態（不隨專案備份檔走）
+const BACKUP_WARN_DAYS = 7;
+const AUTO_BACKUP_DELAY_MS = 20000;
+function backupFolderLatestName() {
+  const tag = typeof wsFileTag === 'function' ? wsFileTag() : '';
+  return `成績登錄系統_自動備份${tag ? '_' + tag : ''}_最新.json`;
+}
+
+let lastSaveFailed = false;
+let changedSinceBackup = false;
+let backupDirHandle = null;
+let autoBackupTimer = null;
+let backupMeta = null;
+
+function loadBackupMeta() {
+  const def = { lastBackupAt: null, mode: 'download', lastAutoDownloadAt: null, folderName: '', lastFolderBackupAt: null };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(BACKUP_META_KEY) || '{}')); } catch (_) { return def; }
+}
+function saveBackupMeta() {
+  try { localStorage.setItem(BACKUP_META_KEY, JSON.stringify(backupMeta)); } catch (_) { /* ignore */ }
+}
+function getBackupMeta() { if (!backupMeta) backupMeta = loadBackupMeta(); return backupMeta; }
+
+function daysSinceBackup() {
+  const m = getBackupMeta();
+  if (!m.lastBackupAt) return null;
+  const ms = Date.now() - new Date(m.lastBackupAt).getTime();
+  return Number.isFinite(ms) ? Math.max(0, Math.floor(ms / 86400000)) : null;
+}
+
+function markBackupDone() {
+  const m = getBackupMeta();
+  m.lastBackupAt = new Date().toISOString();
+  saveBackupMeta();
+  changedSinceBackup = false;
+  updateBackupStatusDOM();
+}
+
+function updateBackupStatusDOM() {
+  const el = document.getElementById('backupStatus');
+  if (!el) return;
+  const d = daysSinceBackup();
+  el.classList.remove('backup-old');
+  if (d === null) {
+    el.textContent = '⚠️ 尚未備份';
+    el.classList.add('backup-old');
+  } else if (d === 0) {
+    el.textContent = '💾 今天已備份';
+  } else {
+    el.textContent = `💾 距上次備份 ${d} 天`;
+    if (d > BACKUP_WARN_DAYS) el.classList.add('backup-old');
+  }
+}
+
+function hasMeaningfulData() {
+  if (!appState) return false;
+  return appState.sheets.some(sh => sh.students.some(st =>
+    (st.studentId || '').trim() || (st.name || '').trim() || Object.values(st.scores || {}).some(v => String(v).trim() !== '')));
+}
+
+window.addEventListener('beforeunload', (e) => {
+  const d = daysSinceBackup();
+  const stale = d === null || d > BACKUP_WARN_DAYS;
+  if (lastSaveFailed || (changedSinceBackup && stale && hasMeaningfulData())) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// saveState 成功後呼叫
+function onStateSaved() {
+  changedSinceBackup = true;
+  scheduleAutoBackup();
+}
+
+// ----- 組出備份內容（已啟用密碼保護時一律加密） -----
+async function buildBackupText(forcePlain = false) {
+  if (!forcePlain && typeof secIsEnabled === 'function' && secIsEnabled()) {
+    return JSON.stringify(await secBuildEncryptedBackup(), null, 1);
+  }
+  return JSON.stringify(appState, null, 2);
+}
+
+function backupFileName(prefix = '成績登錄系統備份') {
+  const sheet = getActiveSheet();
+  const tag = typeof wsFileTag === 'function' ? wsFileTag() : '';
+  return `${prefix}${tag ? '_' + tag : ''}_${(sheet && sheet.meta.academicYear) || ''}學年_${todaySlash().replace(/\//g, '')}.json`;
+}
+
+// 手動備份按鈕
+async function exportJsonBackup() {
+  try {
+    let forcePlain = false;
+    if (typeof secIsEnabled === 'function' && secIsEnabled()) {
+      forcePlain = !confirm('目前已啟用密碼保護。\n\n按「確定」＝下載「加密」備份（開啟時需要密碼，較安全，建議）。\n按「取消」＝下載未加密的明文備份（含學號姓名，任何人都能開啟）。');
+    }
+    const text = await buildBackupText(forcePlain);
+    triggerBlobDownload(new Blob([text], { type: 'application/json' }), backupFileName(forcePlain || !secIsEnabled() ? '成績登錄系統備份' : '成績登錄系統加密備份'));
+    markBackupDone();
+    notify('備份檔已下載。請放到雲端硬碟或隨身碟等「不是這台電腦」的地方。', 'success');
+  } catch (e) {
+    notify('備份失敗：' + e.message, 'error');
+  }
+}
+
+// ----- IndexedDB：保存資料夾授權（FileSystemDirectoryHandle 不能放 localStorage） -----
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('ntc_gradebook_handles', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('h');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const r = db.transaction('h').objectStore('h').get(key);
+    r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);
+  });
+}
+async function idbSet(key, val) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('h', 'readwrite'); tx.objectStore('h').put(val, key);
+    tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbDelete(key) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('h', 'readwrite'); tx.objectStore('h').delete(key);
+    tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+  });
+}
+
+function folderBackupSupported() { return typeof window.showDirectoryPicker === 'function' && typeof indexedDB !== 'undefined'; }
+
+async function initBackupSystem() {
+  getBackupMeta();
+  updateBackupStatusDOM();
+  if (folderBackupSupported() && getBackupMeta().mode === 'folder') {
+    try { backupDirHandle = (await idbGet(BACKUP_IDB_KEY)) || null; } catch (_) { backupDirHandle = null; }
+  }
+}
+
+async function folderPermission(interactive) {
+  if (!backupDirHandle) return false;
+  try {
+    let p = await backupDirHandle.queryPermission({ mode: 'readwrite' });
+    if (p === 'granted') return true;
+    if (interactive) p = await backupDirHandle.requestPermission({ mode: 'readwrite' });
+    return p === 'granted';
+  } catch (_) { return false; }
+}
+
+async function writeFolderFile(name, text) {
+  const fh = await backupDirHandle.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(text);
+  await w.close();
+}
+
+async function runFolderBackup(interactive = false) {
+  if (!appState || !backupDirHandle) return false;
+  if (!(await folderPermission(interactive))) return false;
+  try {
+    const text = await buildBackupText();
+    await writeFolderFile(backupFolderLatestName(), text);
+    const day = todaySlash().replace(/\//g, '');
+    await writeFolderFile(`成績登錄系統_自動備份${wsFileTag() ? '_' + wsFileTag() : ''}_${day}.json`, text);   // 每天保留一份，同一天覆蓋
+    const m = getBackupMeta(); m.lastFolderBackupAt = new Date().toISOString(); saveBackupMeta();
+    markBackupDone();
+    return true;
+  } catch (e) {
+    console.warn('資料夾備份失敗', e);
+    notify('自動備份到資料夾失敗：' + e.message, 'error');
+    return false;
+  }
+}
+
+function scheduleAutoBackup() {
+  const m = getBackupMeta();
+  if (m.mode === 'off' || !appState) return;
+  clearTimeout(autoBackupTimer);
+  autoBackupTimer = setTimeout(async () => {
+    if (!appState) return;
+    if (m.mode === 'folder' && backupDirHandle) {
+      if (await runFolderBackup(false)) return;
+      // 授權過期或失敗：提示老師，並退回「每日自動下載」，避免整天都沒備份
+      updateBackupStatusDOM();
+      notify('備份資料夾需要重新授權，已暫時改為自動下載。請點上方「🗄️ 自動備份」重新啟用。', 'warn');
+    }
+    await autoDownloadIfDue();
+  }, AUTO_BACKUP_DELAY_MS);
+}
+
+// 備援：沒有綁定資料夾（或瀏覽器不支援）時，每天最多自動下載一份
+async function autoDownloadIfDue() {
+  const m = getBackupMeta();
+  if (m.mode === 'off') return;
+  const last = m.lastAutoDownloadAt ? new Date(m.lastAutoDownloadAt).getTime() : 0;
+  if (Date.now() - last < 20 * 3600 * 1000) return;
+  try {
+    const text = await buildBackupText();
+    triggerBlobDownload(new Blob([text], { type: 'application/json' }), backupFileName('成績登錄系統自動備份'));
+    m.lastAutoDownloadAt = new Date().toISOString(); saveBackupMeta();
+    markBackupDone();
+    notify('已自動下載一份備份檔到「下載」資料夾。', 'info');
+  } catch (e) { console.warn('自動下載備份失敗', e); }
+}
+
+// ----- 設定視窗 -----
+function openBackupModal() {
+  renderBackupModal();
+  openModal('backupModal');
+}
+
+function renderBackupModal() {
+  const m = getBackupMeta();
+  const host = document.getElementById('backupModalBody');
+  const d = daysSinceBackup();
+  const supported = folderBackupSupported();
+  const encNote = (typeof secIsEnabled === 'function' && secIsEnabled())
+    ? '<div class="sec-note">✅ 已啟用密碼保護：自動備份檔會加密，開啟時需要密碼。</div>'
+    : '<div class="sec-warn">⚠️ 尚未啟用密碼保護：自動備份檔是「明文」，含學號與姓名。若與其他老師共用電腦，建議先到「🔒 個資保護」啟用密碼。</div>';
+  host.innerHTML = `
+    <div class="sec-section">
+      <h4>目前狀態</h4>
+      <div>${d === null ? '⚠️ 尚未備份過' : (d === 0 ? '✅ 今天已備份' : `上次備份：${d} 天前`)}
+        ${m.lastFolderBackupAt ? `<br><span class="sec-note">最近一次寫入資料夾：${escHtml(formatAuditTime(m.lastFolderBackupAt))}</span>` : ''}</div>
+      <div class="sec-note">備份檔請保存在「這台電腦以外」的地方（雲端硬碟、隨身碟）。瀏覽器的資料被清除、換電腦或換瀏覽器時，本機資料會消失。</div>
+    </div>
+    ${encNote}
+    <div class="sec-section">
+      <h4>自動備份方式</h4>
+      <label class="chk-label"><input type="radio" name="bkMode" value="folder" ${m.mode === 'folder' ? 'checked' : ''} ${supported ? '' : 'disabled'} onchange="setBackupMode('folder')"> 寫入指定資料夾（Chrome／Edge，建議選雲端硬碟同步資料夾）${supported ? '' : '<span class="sec-note">（此瀏覽器不支援）</span>'}</label>
+      <label class="chk-label"><input type="radio" name="bkMode" value="download" ${m.mode === 'download' ? 'checked' : ''} onchange="setBackupMode('download')"> 每天自動下載一份到「下載」資料夾（備援，所有瀏覽器可用）</label>
+      <label class="chk-label"><input type="radio" name="bkMode" value="off" ${m.mode === 'off' ? 'checked' : ''} onchange="setBackupMode('off')"> 不自動備份（只靠手動按「💾 備份專案」）</label>
+      <div class="sec-row">
+        <button class="btn btn-outline btn-sm" ${supported ? '' : 'disabled'} onclick="chooseBackupFolder()">📁 選擇／更換備份資料夾</button>
+        <span class="sec-note">${m.folderName ? '目前資料夾：' + escHtml(m.folderName) : '尚未選擇資料夾'}</span>
+      </div>
+      <div class="sec-note">資料夾模式每次編輯後約 20 秒寫入「${escHtml(backupFolderLatestName())}」，並每天另存一份帶日期的檔案。瀏覽器重新開啟後可能要求重新授權。</div>
+    </div>
+    <div class="sec-section">
+      <h4>立即操作</h4>
+      <div class="sec-row">
+        <button class="btn btn-primary btn-sm" onclick="exportJsonBackup()">💾 現在下載備份</button>
+        <button class="btn btn-outline btn-sm" ${supported && m.folderName ? '' : 'disabled'} onclick="runFolderBackupNow()">⬆ 現在寫入備份資料夾</button>
+        <button class="btn btn-outline btn-sm" ${supported && m.folderName ? '' : 'disabled'} onclick="restoreFromBackupFolder()">⬇ 從備份資料夾還原最近一次備份</button>
+      </div>
+    </div>`;
+}
+
+function setBackupMode(mode) {
+  const m = getBackupMeta();
+  if (mode === 'folder' && !backupDirHandle) { chooseBackupFolder(); return; }
+  m.mode = mode; saveBackupMeta(); renderBackupModal();
+}
+
+async function chooseBackupFolder() {
+  if (!folderBackupSupported()) { notify('此瀏覽器不支援資料夾備份，請改用自動下載。'); return; }
+  try {
+    const h = await window.showDirectoryPicker({ id: 'ntc-gradebook-backup', mode: 'readwrite' });
+    backupDirHandle = h;
+    await idbSet(BACKUP_IDB_KEY, h);
+    const m = getBackupMeta(); m.mode = 'folder'; m.folderName = h.name; saveBackupMeta();
+    const ok = await runFolderBackup(true);
+    notify(ok ? `已設定備份資料夾「${h.name}」，並完成第一次備份。` : '已選擇資料夾，但第一次寫入失敗。', ok ? 'success' : 'error');
+  } catch (e) {
+    if (e && e.name !== 'AbortError') notify('無法設定備份資料夾：' + e.message, 'error');
+  }
+  renderBackupModal();
+}
+
+async function runFolderBackupNow() {
+  const ok = await runFolderBackup(true);
+  notify(ok ? '已寫入備份資料夾。' : '寫入失敗，請確認已授權該資料夾。', ok ? 'success' : 'error');
+  renderBackupModal();
+}
+
+async function restoreFromBackupFolder() {
+  if (!backupDirHandle || !(await folderPermission(true))) { notify('尚未授權備份資料夾。', 'error'); return; }
+  try {
+    const fh = await backupDirHandle.getFileHandle(backupFolderLatestName());
+    const file = await fh.getFile();
+    const text = await file.text();
+    const when = new Date(file.lastModified);
+    if (!confirm(`要用備份資料夾中的「最近一次自動備份」取代目前畫面上的資料嗎？\n\n備份時間：${formatAuditTime(when.toISOString())}\n（目前資料會被取代，可先按取消、另外下載一份備份。）`)) return;
+    await restoreFromBackupText(text);
+  } catch (e) {
+    notify('找不到可還原的自動備份：' + e.message, 'error');
+  }
+}
+// =========================================================================
+//   個資保護：密碼加密儲存（AES-GCM 256 + PBKDF2-SHA256）、閒置自動鎖定、復原碼
+//   設計：資料用隨機的「資料金鑰」加密；資料金鑰再分別用「密碼」與「復原碼」各包一份。
+//   所以忘記密碼時，用復原碼即可解開並重設密碼，不會遺失資料。
+//   金鑰只存在記憶體；鎖定後即從記憶體清除。
+// =========================================================================
+let LOCK_META_KEY = 'ntc_gradebook_lock_v1';
+const SEC_PBKDF2_ITER = 310000;
+const SEC_RECOVERY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去除易混淆的 I L O 0 1
+
+let secMeta = null;            // 鎖定設定（存在 localStorage；內含「被包起來的」金鑰，不含明文金鑰）
+let secRawKey = null;          // 資料金鑰（僅記憶體）
+let secKey = null;             // CryptoKey（僅記憶體）
+let secLatestText = null;
+let secWriting = null;
+let secFailCount = 0;
+let secNextTryAt = 0;
+let secLastActivity = Date.now();
+let secIdleChecker = null;
+let secPendingRecoveryCode = '';
+
+const secTextEnc = new TextEncoder();
+const secTextDec = new TextDecoder();
+
+function secU8ToB64(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function secB64ToU8(b64) {
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+function secRand(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+function secSupported() { return Boolean(window.crypto && crypto.subtle && crypto.getRandomValues); }
+
+function secLoadMeta() {
+  try {
+    const r = localStorage.getItem(LOCK_META_KEY);
+    secMeta = r ? JSON.parse(r) : null;
+  } catch (_) { secMeta = null; }
+  return secMeta;
+}
+function secSaveMeta() { localStorage.setItem(LOCK_META_KEY, JSON.stringify(secMeta)); }
+function secIsEnabled() { return Boolean(secMeta && secMeta.pw && secMeta.rc); }
+
+async function secDeriveKey(secret, salt, iter, usages) {
+  const base = await crypto.subtle.importKey('raw', secTextEnc.encode(String(secret).normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, usages);
+}
+async function secWrap(raw, secret, iter) {
+  const salt = secRand(16), iv = secRand(12);
+  const k = await secDeriveKey(secret, salt, iter, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, raw));
+  return { salt: secU8ToB64(salt), iv: secU8ToB64(iv), ct: secU8ToB64(ct) };
+}
+async function secUnwrap(w, secret, iter) {
+  const k = await secDeriveKey(secret, secB64ToU8(w.salt), iter, ['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: secB64ToU8(w.iv) }, k, secB64ToU8(w.ct)));
+}
+function secImportData(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+
+async function secEncryptText(text, key = secKey) {
+  const iv = secRand(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, secTextEnc.encode(text)));
+  return { ntcEnc: 1, iv: secU8ToB64(iv), ct: secU8ToB64(ct) };
+}
+async function secDecryptEnvelope(env, key = secKey) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: secB64ToU8(env.iv) }, key, secB64ToU8(env.ct));
+  return secTextDec.decode(pt);
+}
+
+function secNormCode(code) { return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function secGenRecoveryCode() {
+  const bytes = secRand(20);
+  let out = '';
+  for (let i = 0; i < 20; i++) {
+    out += SEC_RECOVERY_ALPHABET[bytes[i] % SEC_RECOVERY_ALPHABET.length];
+    if (i % 5 === 4 && i < 19) out += '-';
+  }
+  return out;
+}
+
+// ----- 加密寫入（序列化、合併連續儲存；鎖定時會先等寫入完成） -----
+function secPersistEncrypted() {
+  if (!secKey) throw new Error('尚未解鎖，無法儲存');
+  secLatestText = JSON.stringify(appState);
+  if (!secWriting) secWriting = secWriteLoop();
+}
+async function secWriteLoop() {
+  try {
+    while (secLatestText !== null) {
+      const text = secLatestText;
+      secLatestText = null;
+      const env = await secEncryptText(text);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(env));
+    }
+    lastSaveFailed = false;
+  } catch (e) {
+    lastSaveFailed = true;
+    const el = document.getElementById('saveStatus');
+    if (el) { el.style.background = '#dc2626'; el.style.color = '#fff'; el.textContent = '⚠️ 加密儲存失敗！請立即點「💾 備份專案」下載留底'; }
+    notify('⚠️ 加密儲存失敗：' + e.message + '。請立即下載備份。', 'error');
+  } finally {
+    secWriting = null;
+  }
+}
+async function secFlush() { while (secWriting) await secWriting; }
+
+// ----- 啟用／停用／改密碼／復原碼 -----
+async function secEnable(password) {
+  if (!secSupported()) throw new Error('此瀏覽器或連線環境不支援加密功能（需要 https 網址，或直接開啟本機檔案）。');
+  if (!appState) throw new Error('資料尚未載入');
+  if (String(password).length < 6) throw new Error('密碼至少需要 6 個字元。');
+  const raw = secRand(32);
+  const code = secGenRecoveryCode();
+  const meta = {
+    v: 1, iter: SEC_PBKDF2_ITER,
+    pw: await secWrap(raw, password, SEC_PBKDF2_ITER),
+    rc: await secWrap(raw, secNormCode(code), SEC_PBKDF2_ITER),
+    idleMin: 10, createdAt: new Date().toISOString()
+  };
+  const key = await secImportData(raw);
+  const env = await secEncryptText(JSON.stringify(appState), key);
+  const prevData = localStorage.getItem(STORAGE_KEY);
+  try {
+    localStorage.setItem(LOCK_META_KEY, JSON.stringify(meta));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(env));
+  } catch (e) {
+    try { localStorage.removeItem(LOCK_META_KEY); if (prevData !== null) localStorage.setItem(STORAGE_KEY, prevData); } catch (_) { /* ignore */ }
+    throw new Error('寫入瀏覽器儲存空間失敗：' + e.message);
+  }
+  secMeta = meta; secRawKey = raw; secKey = key;
+  secPurgeSessionTraces();
+  secStartIdleWatch();
+  secUpdateButtons();
+  return code;
+}
+
+async function secVerifyPassword(password) {
+  if (!secIsEnabled()) throw new Error('尚未啟用密碼保護');
+  try { return await secUnwrap(secMeta.pw, password, secMeta.iter); }
+  catch (_) { throw new Error('密碼不正確'); }
+}
+
+async function secDisable(password) {
+  await secVerifyPassword(password);
+  await secFlush();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  localStorage.removeItem(LOCK_META_KEY);
+  secMeta = null; secKey = null; secRawKey = null;
+  clearInterval(secIdleChecker); secIdleChecker = null;
+  secUpdateButtons();
+}
+
+async function secChangePassword(oldPw, newPw) {
+  await secVerifyPassword(oldPw);
+  if (String(newPw).length < 6) throw new Error('新密碼至少需要 6 個字元。');
+  secMeta.pw = await secWrap(secRawKey, newPw, secMeta.iter);
+  secSaveMeta();
+}
+
+async function secRegenerateRecovery(password) {
+  await secVerifyPassword(password);
+  const code = secGenRecoveryCode();
+  secMeta.rc = await secWrap(secRawKey, secNormCode(code), secMeta.iter);
+  secSaveMeta();
+  return code;
+}
+
+function secSetIdleMinutes(n) {
+  if (!secIsEnabled()) return;
+  secMeta.idleMin = Number(n) || 0;
+  secSaveMeta();
+}
+
+// 清掉可能留在 sessionStorage 的明文復原記錄
+function secPurgeSessionTraces() {
+  try { sessionStorage.removeItem(UNDO_SESSION_KEY); sessionStorage.removeItem(REDO_SESSION_KEY); } catch (_) { /* ignore */ }
+}
+
+// ----- 加密備份檔 -----
+async function secBuildEncryptedBackup() {
+  const env = await secEncryptText(JSON.stringify(appState));
+  return { ntcEncBackup: 1, savedAt: new Date().toISOString(), lock: { v: 1, iter: secMeta.iter, pw: secMeta.pw, rc: secMeta.rc }, iv: env.iv, ct: env.ct };
+}
+async function secDecryptBackup(bk, secret) {
+  const lock = bk.lock || {};
+  let raw = null;
+  try { raw = await secUnwrap(lock.pw, secret, lock.iter); } catch (_) { /* 再試復原碼 */ }
+  if (!raw) { try { raw = await secUnwrap(lock.rc, secNormCode(secret), lock.iter); } catch (_) { /* ignore */ } }
+  if (!raw) throw new Error('密碼或復原碼不正確');
+  const key = await secImportData(raw);
+  return secDecryptEnvelope({ iv: bk.iv, ct: bk.ct }, key);
+}
+async function confirmEncryptedRestore() {
+  const pw = document.getElementById('restorePwInput').value;
+  const errEl = document.getElementById('restorePwErr');
+  if (!pendingEncryptedBackup) { closeModal('restorePwModal'); return; }
+  errEl.textContent = '解密中…';
+  try {
+    const text = await secDecryptBackup(pendingEncryptedBackup, pw);
+    pendingEncryptedBackup = null;
+    closeModal('restorePwModal');
+    restoreFromParsed(JSON.parse(text));
+  } catch (e) {
+    errEl.textContent = e.message || '解密失敗';
+  }
+}
+
+// ----- 鎖定／解鎖 -----
+async function lockNow() {
+  if (!secIsEnabled() || !appState) return;
+  await secFlush();
+  appState = null; secKey = null; secRawKey = null;
+  undoStack = []; redoStack = [];
+  secPurgeSessionTraces();
+  document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+  showLockScreen(false);
+}
+
+function showLockScreen(orphan) {
+  const w = typeof wsCurrent === 'function' ? wsCurrent() : null;
+  document.body.classList.add('gb-locked');
+  document.getElementById('lockOverlay').style.display = 'flex';
+  document.getElementById('lockTitle').textContent = w ? `🔒 ${w.name}` : '🔒 成績登錄系統已鎖定';
+  document.getElementById('lockHint').textContent = orphan ? '' : '資料已鎖定，輸入密碼後才能再開啟。';
+  document.getElementById('lockMsg').textContent = orphan
+    ? '找不到解鎖資訊，加密的資料無法讀取。您可以刪除這個工作區後重新建立，再用「載入備份」還原。' : '';
+  showLockPanel(orphan ? 'reset' : 'pw');
+}
+function wsToggleHelp(btn) {
+  const box = btn.nextElementSibling;
+  const open = box.style.display === 'none';
+  box.style.display = open ? 'block' : 'none';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function showLockPanel(which) {
+  const ids = { pick: 'lockPanelPick', create: 'lockPanelCreate', pw: 'lockPanelPw', recover: 'lockPanelRecover', reset: 'lockPanelReset' };
+  for (const [k, id] of Object.entries(ids)) document.getElementById(id).style.display = k === which ? 'block' : 'none';
+  const first = { pw: 'lockPwInput', recover: 'lockRecoverCode', reset: 'lockResetConfirm', create: 'wsNewName' }[which];
+  setTimeout(() => {
+    // 只在使用者還沒點進任何輸入欄時才自動對焦，避免搶走正在輸入的欄位
+    const panel = document.getElementById(ids[which]);
+    const el = document.getElementById(first);
+    if (el && !(panel && panel.contains(document.activeElement) && document.activeElement !== panel)) el.focus();
+  }, 30);
+}
+function secCheckThrottle() {
+  const wait = secNextTryAt - Date.now();
+  if (wait > 0) { document.getElementById('lockMsg').textContent = `嘗試次數過多，請 ${Math.ceil(wait / 1000)} 秒後再試。`; return false; }
+  return true;
+}
+function secRegisterFail() {
+  secFailCount++;
+  if (secFailCount >= 3) secNextTryAt = Date.now() + Math.min(30, Math.pow(2, secFailCount - 2)) * 1000;
+}
+
+async function secLoadDecryptedState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  const env = JSON.parse(raw);
+  if (!env || !env.ntcEnc) throw new Error('儲存內容不是加密格式');
+  return validateAndNormalizeState(JSON.parse(await secDecryptEnvelope(env)));
+}
+
+async function secFinishUnlock(st) {
+  appState = st || createDefaultAppState();
+  secFailCount = 0; secNextTryAt = 0;
+  document.getElementById('lockOverlay').style.display = 'none';
+  document.body.classList.remove('gb-locked');
+  document.getElementById('lockPwInput').value = '';
+  document.getElementById('lockRecoverCode').value = '';
+  document.getElementById('lockRecoverPw1').value = '';
+  document.getElementById('lockRecoverPw2').value = '';
+  document.getElementById('lockMsg').textContent = '';
+  secLastActivity = Date.now();
+  secStartIdleWatch();
+  secUpdateButtons();
+  if (currentWsId && wsRegistry) { wsRegistry.lastId = currentWsId; wsSaveRegistry(); }
+  wsUpdateTopbar();
+  renderAll();
+  initBackupSystem();
+  if (!st) saveState();
+}
+
+async function submitUnlock() {
+  if (!secCheckThrottle()) return;
+  const pw = document.getElementById('lockPwInput').value;
+  const msg = document.getElementById('lockMsg');
+  msg.textContent = '解鎖中…';
+  let raw;
+  try { raw = await secUnwrap(secMeta.pw, pw, secMeta.iter); }
+  catch (_) { secRegisterFail(); msg.textContent = '密碼不正確。'; return; }
+  try {
+    secRawKey = raw; secKey = await secImportData(raw);
+    await secFinishUnlock(await secLoadDecryptedState());
+  } catch (e) {
+    secKey = null; secRawKey = null;
+    msg.textContent = '密碼正確，但資料讀取失敗（可能已損毀）：' + e.message;
+  }
+}
+
+async function submitRecoveryUnlock() {
+  if (!secCheckThrottle()) return;
+  const code = document.getElementById('lockRecoverCode').value;
+  const p1 = document.getElementById('lockRecoverPw1').value;
+  const p2 = document.getElementById('lockRecoverPw2').value;
+  const msg = document.getElementById('lockMsg');
+  if (p1.length < 6) { msg.textContent = '新密碼至少需要 6 個字元。'; return; }
+  if (p1 !== p2) { msg.textContent = '兩次輸入的新密碼不一致。'; return; }
+  msg.textContent = '解鎖中…';
+  let raw;
+  try { raw = await secUnwrap(secMeta.rc, secNormCode(code), secMeta.iter); }
+  catch (_) { secRegisterFail(); msg.textContent = '復原碼不正確。'; return; }
+  try {
+    secRawKey = raw; secKey = await secImportData(raw);
+    secMeta.pw = await secWrap(raw, p1, secMeta.iter);
+    secSaveMeta();
+    await secFinishUnlock(await secLoadDecryptedState());
+    notify('已用復原碼解鎖並設定新密碼。復原碼仍然有效，請繼續妥善保存。', 'success');
+  } catch (e) {
+    secKey = null; secRawKey = null;
+    msg.textContent = '資料讀取失敗：' + e.message;
+  }
+}
+
+function submitLockReset() {
+  const v = document.getElementById('lockResetConfirm').value.trim();
+  if (v !== '清除全部資料') { document.getElementById('lockMsg').textContent = '請完整輸入「清除全部資料」以確認。'; return; }
+  const w = wsCurrent();
+  if (w) { wsDeleteKeys(w.id); wsRemoveFromRegistry(w.id); }    // 只刪這一位老師的工作區，不影響其他老師
+  document.getElementById('lockResetConfirm').value = '';
+  wsShowPicker();
+  notify(w ? `已清除「${w.name}」的工作區。其他老師的資料不受影響。` : '已清除。', 'success');
+}
+
+// ----- 閒置自動鎖定 -----
+function secStartIdleWatch() {
+  clearInterval(secIdleChecker);
+  secIdleChecker = setInterval(() => {
+    if (!secIsEnabled() || !appState) return;
+    const min = Number(secMeta.idleMin) || 0;
+    if (min > 0 && Date.now() - secLastActivity > min * 60000) lockNow();
+  }, 10000);
+}
+['keydown', 'mousedown', 'mousemove', 'touchstart', 'wheel', 'scroll'].forEach(ev =>
+  window.addEventListener(ev, () => { secLastActivity = Date.now(); }, { passive: true, capture: true }));
+
+function secUpdateButtons() {
+  if (typeof wsUpdateTopbar === 'function') wsUpdateTopbar();
+}
+
+// ----- 設定視窗 -----
+function openSecurityModal() {
+  renderSecurityModal();
+  openModal('securityModal');
+}
+
+function renderSecurityModal() {
+  renderSecurityModalInner();
+  document.getElementById('securityModalBody').insertAdjacentHTML('afterbegin', wsSectionHtml());
+}
+
+function wsSectionHtml() {
+  const w = wsCurrent();
+  if (!w) return '';
+  const prot = secIsEnabled();
+  return `<div class="sec-section">
+      <h4>👤 目前的工作區：${escHtml(w.name)}</h4>
+      <div class="sec-row"><input type="text" id="wsRenameInput" maxlength="${WS_NAME_MAX}" value="${escHtml(w.name)}">
+        <button class="btn btn-outline btn-sm" onclick="wsRename(document.getElementById('wsRenameInput').value)">重新命名</button></div>
+      <details><summary style="cursor:pointer;color:var(--danger);font-weight:700;">刪除這個工作區…</summary>
+        <div class="sec-section" style="margin-top:8px;">
+          <div class="sec-note">會永久刪除此瀏覽器中「${escHtml(w.name)}」的所有資料，其他老師不受影響。建議先下載備份。</div>
+          ${prot ? '<input type="password" id="wsDelPw" placeholder="輸入密碼確認" autocomplete="current-password">' : ''}
+          <input type="text" id="wsDelConfirm" placeholder="輸入工作區名稱「${escHtml(w.name)}」確認" autocomplete="off">
+          <div class="sec-row"><button class="btn btn-danger btn-sm" onclick="wsDeleteCurrent()">永久刪除此工作區</button></div>
+        </div></details>
+    </div>`;
+}
+
+function renderSecurityModalInner() {
+  const host = document.getElementById('securityModalBody');
+  if (!secSupported()) {
+    host.innerHTML = '<div class="sec-warn">此瀏覽器或目前的連線方式不支援加密功能。請改用 Chrome／Edge，並從 https 網址（GitHub Pages）開啟。</div>';
+    return;
+  }
+  if (!secIsEnabled()) {
+    host.innerHTML = `
+      <div class="sec-warn">若多位老師共用同一台電腦、同一個瀏覽器帳號，成績與學號姓名等個資會被其他人看到。建議啟用密碼保護。</div>
+      <div class="sec-section">
+        <h4>啟用密碼保護</h4>
+        <input type="password" id="secNewPw1" placeholder="設定密碼（至少 6 個字元）" autocomplete="new-password">
+        <input type="password" id="secNewPw2" placeholder="再輸入一次密碼" autocomplete="new-password">
+        <div class="sec-note">• 資料會以 AES-256 加密後才存進瀏覽器；沒有密碼無法讀取。<br>
+          • 啟用後會產生一組「<b>復原碼</b>」，忘記密碼時可用它救回資料。<b>請務必保存。</b><br>
+          • 之後匯出的備份檔可選擇加密；自動備份一律加密。<br>
+          • 啟用「之前」下載過的備份檔仍是明文，不會自動變成加密，請自行刪除不需要的舊檔。<br>
+          • 匯出的 Excel／列印資料不受加密保護。</div>
+        <div class="sec-row"><button class="btn btn-primary" onclick="uiEnableLock()">🔒 啟用密碼保護</button></div>
+      </div>`;
+    return;
+  }
+  const idle = Number(secMeta.idleMin) || 0;
+  host.innerHTML = `
+    <div class="sec-section">
+      <h4>✅ 密碼保護已啟用</h4>
+      <div class="sec-row">
+        <label>閒置自動鎖定：
+          <select onchange="secSetIdleMinutes(this.value); notify('已更新閒置鎖定時間', 'success');">
+            ${[[0, '不自動鎖定'], [5, '5 分鐘'], [10, '10 分鐘'], [30, '30 分鐘'], [60, '60 分鐘']].map(([v, t]) => `<option value="${v}" ${idle === v ? 'selected' : ''}>${t}</option>`).join('')}
+          </select></label>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('securityModal'); lockNow();">🔐 立即鎖定</button>
+      </div>
+      <div class="sec-note">離開座位或下課前，請按上方「🔐 立即鎖定」。鎖定後畫面上的資料會被隱藏，需輸入密碼才能再開啟。</div>
+    </div>
+    <div class="sec-section">
+      <h4>修改密碼</h4>
+      <input type="password" id="secOldPw" placeholder="目前的密碼" autocomplete="current-password">
+      <input type="password" id="secChgPw1" placeholder="新密碼（至少 6 個字元）" autocomplete="new-password">
+      <input type="password" id="secChgPw2" placeholder="再輸入一次新密碼" autocomplete="new-password">
+      <div class="sec-row"><button class="btn btn-outline btn-sm" onclick="uiChangePassword()">修改密碼</button></div>
+    </div>
+    <div class="sec-section">
+      <h4>重新產生復原碼</h4>
+      <input type="password" id="secRcPw" placeholder="輸入目前密碼確認" autocomplete="current-password">
+      <div class="sec-note">舊的復原碼會失效（但用舊碼加密過的舊備份檔仍需要舊碼）。</div>
+      <div class="sec-row"><button class="btn btn-outline btn-sm" onclick="uiRegenerateRecovery()">產生新的復原碼</button></div>
+    </div>
+    <div class="sec-section">
+      <h4>停用密碼保護</h4>
+      <input type="password" id="secOffPw" placeholder="輸入目前密碼確認" autocomplete="current-password">
+      <div class="sec-row"><button class="btn btn-danger btn-sm" onclick="uiDisableLock()">停用並改回未加密儲存</button></div>
+    </div>`;
+}
+
+async function uiEnableLock() {
+  const p1 = document.getElementById('secNewPw1').value, p2 = document.getElementById('secNewPw2').value;
+  if (p1 !== p2) { notify('兩次輸入的密碼不一致。', 'error'); return; }
+  try {
+    const code = await secEnable(p1);
+    showRecoveryCode(code);
+    renderSecurityModal();
+    notify('已啟用密碼保護。', 'success');
+  } catch (e) { notify(e.message, 'error'); }
+}
+async function uiChangePassword() {
+  const o = document.getElementById('secOldPw').value, n1 = document.getElementById('secChgPw1').value, n2 = document.getElementById('secChgPw2').value;
+  if (n1 !== n2) { notify('兩次輸入的新密碼不一致。', 'error'); return; }
+  try { await secChangePassword(o, n1); notify('密碼已修改。', 'success'); renderSecurityModal(); }
+  catch (e) { notify(e.message, 'error'); }
+}
+async function uiRegenerateRecovery() {
+  try { showRecoveryCode(await secRegenerateRecovery(document.getElementById('secRcPw').value)); renderSecurityModal(); }
+  catch (e) { notify(e.message, 'error'); }
+}
+async function uiDisableLock() {
+  if (!confirm('停用後，資料會改以「未加密」方式存在這台電腦的瀏覽器，共用電腦的其他人將能看到。確定停用？')) return;
+  try { await secDisable(document.getElementById('secOffPw').value); notify('已停用密碼保護。', 'success'); renderSecurityModal(); }
+  catch (e) { notify(e.message, 'error'); }
+}
+
+function showRecoveryCode(code) {
+  secPendingRecoveryCode = code;
+  document.getElementById('recoveryCodeText').textContent = code;
+  document.getElementById('recoveryCodeSavedChk').checked = false;
+  document.getElementById('btnRecoveryCodeDone').disabled = true;
+  openModal('recoveryCodeModal');
+}
+function closeRecoveryCodeModal() {
+  secPendingRecoveryCode = '';
+  document.getElementById('recoveryCodeText').textContent = '';
+  closeModal('recoveryCodeModal');
+}
+function copyRecoveryCode() {
+  if (!secPendingRecoveryCode) return;
+  (navigator.clipboard ? navigator.clipboard.writeText(secPendingRecoveryCode) : Promise.reject())
+    .then(() => notify('已複製復原碼。', 'success')).catch(() => notify('無法自動複製，請手動抄寫。', 'error'));
+}
+function downloadRecoveryCode() {
+  if (!secPendingRecoveryCode) return;
+  const w = wsCurrent();
+  const tag = wsFileTag();
+  const txt = `成績登錄系統 復原碼\r\n所屬老師：${w ? w.name : ''}\r\n建立日期：${todaySlash()}\r\n\r\n${secPendingRecoveryCode}\r\n\r\n用途：忘記密碼時，在鎖定畫面點「忘記密碼？使用復原碼」輸入此碼即可救回資料。\r\n請保存在安全的地方，不要放在共用電腦上，也不要與備份檔放在一起。\r\n`;
+  triggerBlobDownload(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `成績登錄系統_復原碼${tag ? '_' + tag : ''}_${todaySlash().replace(/\//g, '')}.txt`);
+}
+// =========================================================================
+//   提示訊息（取代會打斷連續輸入的 alert）與儲存格輸入檢核說明
+// =========================================================================
+function notify(message, kind) {
+  const text = String(message ?? '');
+  if (!kind) {
+    if (/失敗|無法|錯誤|⚠|不正確|損毀|請輸入|不足/.test(text)) kind = 'error';
+    else if (/成功|已完成|已匯出|已調|已調降|已載入|已儲存|已啟用|已停用/.test(text)) kind = 'success';
+    else kind = 'info';
+  }
+  const host = document.getElementById('toastHost');
+  if (!host) { try { alert(text); } catch (_) { /* ignore */ } return; }
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = text;
+  el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  const remove = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+  el.onclick = remove;
+  host.appendChild(el);
+  while (host.children.length > 4) host.removeChild(host.firstChild);
+  const ms = kind === 'error' ? Math.min(15000, 6000 + text.length * 60) : Math.min(8000, 3000 + text.length * 40);
+  setTimeout(remove, ms);
+}
+
+// 儲存格輸入錯誤的說明文字（滑鼠移上去、螢幕閱讀器可讀到）
+function scoreProblemText(raw) {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  const p = parseCellScore(s);
+  if (!p.invalid) return '';
+  const n = Number(s);
+  if (!Number.isNaN(n) && Number.isFinite(n)) {
+    return n < 0 ? '分數不可為負數（請輸入 0~100）' : '分數不可超過 100（請輸入 0~100）';
+  }
+  return '不是有效的分數；請輸入 0~100 的數字，或「缺」「免」';
+}
+// =========================================================================
+//   多工作區：同一台電腦、同一個瀏覽器可容納多位老師，各自有獨立的資料與密碼。
+//   開啟網頁時先「選擇老師」→ 再輸入該老師的密碼。每位老師的資料存在各自的儲存鍵，
+//   並各自以自己的密碼加密（見 22-security.js）。
+//   ※ 沒設密碼的工作區，資料是明文，任何人用瀏覽器開發人員工具都讀得到。
+// =========================================================================
+const WS_REGISTRY_KEY = 'ntc_gradebook_workspaces_v1';
+const WS_LEGACY_ID = 'legacy';           // 舊版（單人）資料沿用原本的儲存鍵，不搬移、不複製
+const WS_NAME_MAX = 20;
+
+let wsRegistry = null;                    // { v:1, list:[{id,name,createdAt}], lastId }
+let currentWsId = null;
+
+function wsKeysFor(id) {
+  if (id === WS_LEGACY_ID) {
+    return { data: 'ntc_vocational_gradebook_v1', lock: 'ntc_gradebook_lock_v1', backup: 'ntc_gradebook_backup_meta_v1',
+      undo: 'ntc_gradebook_undo_stack_v1', redo: 'ntc_gradebook_redo_stack_v1', idb: 'backupDir' };
+  }
+  const p = `ntc_gb_ws_${id}_`;
+  return { data: p + 'data', lock: p + 'lock', backup: p + 'backup', undo: p + 'undo', redo: p + 'redo', idb: 'backupDir_' + id };
+}
+
+function wsSaveRegistry() {
+  localStorage.setItem(WS_REGISTRY_KEY, JSON.stringify(wsRegistry));
+}
+
+function wsLoadRegistry() {
+  try {
+    const raw = localStorage.getItem(WS_REGISTRY_KEY);
+    if (raw) {
+      const r = JSON.parse(raw);
+      if (r && Array.isArray(r.list)) {
+        wsRegistry = {
+          v: 1,
+          lastId: String(r.lastId || ''),
+          list: r.list.filter(w => w && w.id && w.name).map(w => ({ id: String(w.id), name: String(w.name).slice(0, WS_NAME_MAX), createdAt: String(w.createdAt || '') }))
+        };
+        return wsRegistry;
+      }
+    }
+  } catch (_) { /* 損毀時當作沒有登錄表，下面會重建 */ }
+  wsRegistry = { v: 1, lastId: '', list: [] };
+  // 舊版（單人）資料：納入為第一個工作區，沿用原儲存鍵，原有資料與密碼完全不變。
+  try {
+    const k = wsKeysFor(WS_LEGACY_ID);
+    if (localStorage.getItem(k.data) !== null || localStorage.getItem(k.lock) !== null) {
+      wsRegistry.list.push({ id: WS_LEGACY_ID, name: '原有資料', createdAt: new Date().toISOString() });
+      wsRegistry.lastId = WS_LEGACY_ID;
+    }
+    wsSaveRegistry();
+  } catch (_) { /* ignore */ }
+  return wsRegistry;
+}
+
+function wsNewId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-3);
+}
+
+// 檔名用的老師名稱：只保留文字、數字、空白與 . _ -（避免存檔時被系統改名）
+function wsFileTag() {
+  const w = typeof wsCurrent === 'function' ? wsCurrent() : null;
+  const t = w ? w.name.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() : '';
+  return t || '';
+}
+
+function wsGet(id) { return wsRegistry.list.find(w => w.id === id) || null; }
+function wsCurrent() { return currentWsId ? wsGet(currentWsId) : null; }
+
+// 切換到某位老師的儲存空間（只換「鍵」，並清掉上一位在記憶體中的內容）
+function wsActivate(id) {
+  const k = wsKeysFor(id);
+  currentWsId = id;
+  STORAGE_KEY = k.data; LOCK_META_KEY = k.lock; BACKUP_META_KEY = k.backup;
+  UNDO_SESSION_KEY = k.undo; REDO_SESSION_KEY = k.redo; BACKUP_IDB_KEY = k.idb;
+  appState = null; secKey = null; secRawKey = null; secLatestText = null;
+  undoStack = []; redoStack = []; lastCellEditSnapKey = null;
+  backupMeta = null; backupDirHandle = null; lastSaveFailed = false; changedSinceBackup = false;
+  clearTimeout(autoBackupTimer);
+  secFailCount = 0; secNextTryAt = 0;
+  secLoadMeta();
+}
+
+function wsClearMemory() {
+  appState = null; secKey = null; secRawKey = null; secLatestText = null; secMeta = null;
+  undoStack = []; redoStack = []; lastCellEditSnapKey = null; backupDirHandle = null;
+  clearInterval(secIdleChecker); secIdleChecker = null;
+  clearTimeout(autoBackupTimer);
+  currentWsId = null;
+}
+
+function wsNameTaken(name, exceptId) {
+  const n = name.trim().toLowerCase();
+  return wsRegistry.list.some(w => w.id !== exceptId && w.name.trim().toLowerCase() === n);
+}
+
+// ----- 選擇老師畫面 -----
+function wsShowPicker() {
+  wsClearMemory();
+  document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+  document.body.classList.add('gb-locked');
+  document.getElementById('lockOverlay').style.display = 'flex';
+  document.getElementById('lockMsg').textContent = '';
+  wsUpdateTopbar();
+  if (wsRegistry.list.length === 0) { wsShowCreate(true); return; }
+  document.getElementById('lockTitle').textContent = '🔒 成績登錄系統';
+  document.getElementById('lockHint').textContent = '請選擇您的名稱。每位老師的資料與密碼各自獨立。';
+  const host = document.getElementById('wsPickerList');
+  const sorted = [...wsRegistry.list].sort((a, b) => (a.id === wsRegistry.lastId ? -1 : b.id === wsRegistry.lastId ? 1 : 0));
+  host.innerHTML = sorted.map(w => {
+    const prot = (() => { try { return localStorage.getItem(wsKeysFor(w.id).lock) !== null; } catch (_) { return false; } })();
+    return `<button class="ws-item" data-ws="${escHtml(w.id)}" onclick="wsSelect(this.dataset.ws)"><span class="ws-name">👤 ${escHtml(w.name)}</span><span class="ws-lock">${prot ? '🔒 需密碼' : '🔓 未設密碼'}</span></button>`;
+  }).join('');
+  showLockPanel('pick');
+}
+
+function wsShowCreate(first) {
+  document.getElementById('lockTitle').textContent = first ? '👋 歡迎使用成績登錄系統' : '＋ 新增老師工作區';
+  document.getElementById('lockHint').textContent = first
+    ? '請先建立您自己的名稱與密碼。之後其他老師也可以在同一台電腦建立各自的工作區，資料互不相通。'
+    : '建立您自己的名稱與密碼，資料會與其他老師完全分開。';
+  document.getElementById('wsCreateBack').style.display = wsRegistry.list.length > 0 ? '' : 'none';
+  ['wsNewName', 'wsNewPw1', 'wsNewPw2'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('wsNoPw').checked = false;
+  wsToggleNoPw();
+  document.getElementById('lockMsg').textContent = '';
+  document.body.classList.add('gb-locked');
+  document.getElementById('lockOverlay').style.display = 'flex';
+  showLockPanel('create');
+}
+
+function wsToggleNoPw() {
+  const off = document.getElementById('wsNoPw').checked;
+  document.getElementById('wsPwFields').style.display = off ? 'none' : 'block';
+}
+
+async function submitCreateWorkspace() {
+  const msg = document.getElementById('lockMsg');
+  const name = document.getElementById('wsNewName').value.trim();
+  const noPw = document.getElementById('wsNoPw').checked;
+  const p1 = document.getElementById('wsNewPw1').value, p2 = document.getElementById('wsNewPw2').value;
+  if (!name) { msg.textContent = '請輸入您的名稱。'; return; }
+  if (name.length > WS_NAME_MAX) { msg.textContent = `名稱請在 ${WS_NAME_MAX} 個字以內。`; return; }
+  if (wsNameTaken(name)) { msg.textContent = '已經有相同名稱的工作區，請換一個名稱（例如加上科別）。'; return; }
+  if (!noPw) {
+    if (p1.length < 6) { msg.textContent = '密碼至少需要 6 個字元。'; return; }
+    if (p1 !== p2) { msg.textContent = '兩次輸入的密碼不一致。'; return; }
+  } else if (!confirm('不設密碼時，這台電腦上的任何人都能打開並看到您的學生名單與成績。\n\n確定不設定密碼？（之後仍可在「🔒 個資保護」啟用）')) return;
+  msg.textContent = '建立中…';
+  const id = wsNewId();
+  wsActivate(id);
+  appState = createDefaultAppState();
+  let code = '';
+  try {
+    if (!noPw) code = await secEnable(p1);      // 同時寫入加密後的初始資料
+    else if (!saveState()) throw new Error('無法寫入瀏覽器儲存空間');
+  } catch (e) {
+    wsDeleteKeys(id);
+    wsClearMemory();
+    msg.textContent = '建立失敗：' + e.message;
+    return;
+  }
+  wsRegistry.list.push({ id, name, createdAt: new Date().toISOString() });
+  wsRegistry.lastId = id;
+  wsSaveRegistry();
+  await secFinishUnlock(appState);
+  if (code) showRecoveryCode(code);
+}
+
+// 選定某位老師
+async function wsSelect(id) {
+  if (!wsGet(id)) return;
+  wsActivate(id);
+  const w = wsGet(id);
+  document.getElementById('lockMsg').textContent = '';
+  if (secIsEnabled()) {
+    document.getElementById('lockTitle').textContent = `🔒 ${w.name}`;
+    document.getElementById('lockHint').textContent = '請輸入密碼開啟您的成績資料。';
+    document.getElementById('lockPwInput').value = '';
+    showLockPanel('pw');
+    return;
+  }
+  // 未設密碼：直接開啟
+  loadInitialState();
+  if (!appState) { showLockScreen(true); return; }
+  loadUndoSession();
+  await secFinishUnlock(appState);
+}
+
+// 工具列「切換老師」：清掉記憶體中的資料，回到選擇畫面
+async function switchWorkspace() {
+  if (secWriting) await secFlush();
+  secPurgeSessionTraces();
+  wsShowPicker();
+}
+
+function wsUpdateTopbar() {
+  const w = wsCurrent();
+  const label = document.getElementById('wsNameLabel');
+  if (label) label.textContent = w ? w.name : '';
+  const btn = document.getElementById('btnSwitchWs');
+  if (btn) btn.style.display = w ? '' : 'none';
+}
+
+// ----- 工作區管理（重新命名、刪除） -----
+function wsRename(newName) {
+  const w = wsCurrent();
+  const name = String(newName || '').trim();
+  if (!w) return;
+  if (!name || name.length > WS_NAME_MAX) { notify(`名稱需為 1～${WS_NAME_MAX} 個字。`, 'error'); return; }
+  if (wsNameTaken(name, w.id)) { notify('已經有相同名稱的工作區。', 'error'); return; }
+  w.name = name; wsSaveRegistry(); wsUpdateTopbar(); renderSecurityModal();
+  notify('已更新名稱。', 'success');
+}
+
+function wsDeleteKeys(id) {
+  const k = wsKeysFor(id);
+  try {
+    [k.data, k.lock, k.backup, k.data + '_unreadable_copy'].forEach(key => localStorage.removeItem(key));
+    sessionStorage.removeItem(k.undo); sessionStorage.removeItem(k.redo);
+  } catch (_) { /* ignore */ }
+  try { if (typeof idbDelete === 'function') idbDelete(k.idb); } catch (_) { /* ignore */ }
+}
+
+function wsRemoveFromRegistry(id) {
+  wsRegistry.list = wsRegistry.list.filter(w => w.id !== id);
+  if (wsRegistry.lastId === id) wsRegistry.lastId = '';
+  wsSaveRegistry();
+}
+
+async function wsDeleteCurrent() {
+  const w = wsCurrent();
+  if (!w) return;
+  try {
+    if (secIsEnabled()) {
+      const pwEl = document.getElementById('wsDelPw');
+      await secVerifyPassword(pwEl ? pwEl.value : '');
+    }
+  } catch (e) { notify(e.message, 'error'); return; }
+  const typed = (document.getElementById('wsDelConfirm') || {}).value || '';
+  if (typed.trim() !== w.name) { notify('請在確認欄輸入此工作區的名稱，才能刪除。', 'error'); return; }
+  if (!confirm(`即將永久刪除「${w.name}」的所有成績資料（此瀏覽器上的）。\n\n如果沒有備份檔，資料無法救回。確定刪除？`)) return;
+  const id = w.id;
+  wsDeleteKeys(id);
+  wsRemoveFromRegistry(id);
+  closeModal('securityModal');
+  wsShowPicker();
+  notify(`已刪除「${w.name}」的工作區。`, 'success');
+}
 // Boot Application
-loadInitialState();
-loadUndoSession();
-renderAll();
+// 先選擇老師（工作區）→ 若有密碼再輸入密碼 → 才載入該老師的資料。
+function bootApp() {
+  wsLoadRegistry();
+  wsShowPicker();
+}
+bootApp();
 </script>
 </body>
 </html>

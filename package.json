@@ -1,0 +1,9 @@
+{
+  "name": "gradebook",
+  "private": true,
+  "description": "國立臺東專科學校附設高職部 網頁式成績登錄系統（原始碼在 src/，以 node build.js 合併為單一 index.html）",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node build.js && GB_TARGET=index.html node --test tests/"
+  }
+}
