@@ -15,6 +15,8 @@ function openImportModal() {
   }
   sel.innerHTML = opts;
 
+  const skipEl = document.getElementById('importSkipExcluded');
+  if (skipEl) skipEl.checked = true;
   document.getElementById('rosterPreviewBox').textContent = '請在上方貼上資料或上傳檔案，系統將即時預覽解析結果（座號自動取學號最後兩碼）。';
   openModal('importModal');
 }
@@ -23,8 +25,10 @@ function loadRosterFromOtherSheet(sheetId) {
   if (!sheetId) return;
   const src = appState.sheets.find(s => s.id === sheetId);
   if (!src) return;
+  const skipExcluded = Boolean(document.getElementById('importSkipExcluded')?.checked);
   const lines = [];
   for (const stu of src.students) {
+    if (skipExcluded && stu.excluded) continue;
     if (!(stu.studentId || '').trim() && !(stu.name || '').trim()) continue;
     if (stu.identityNote) lines.push(`${stu.studentId}\t${stu.identityNote}\t${stu.name}`);
     else lines.push(`${stu.studentId}\t${stu.name}`);

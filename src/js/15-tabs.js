@@ -63,6 +63,8 @@ function openNewSheetModal(defaultMode = 'blank_practical') {
   document.getElementById('nsSem').value = cur.meta.semester || '1';
   document.getElementById('nsGradeLevel').value = String(cur.meta.gradeLevel || 1);
   document.getElementById('nsTeacher').value = cur.meta.teacherName || '';
+  const skipEl = document.getElementById('nsSkipExcluded');
+  if (skipEl) skipEl.checked = true;
   toggleNewSheetModeUI();
   openModal('newSheetModal');
 }
@@ -77,6 +79,9 @@ function autoSyncNewSheetGrade(clsVal) {
 function toggleNewSheetModeUI() {
   const cur = getActiveSheet();
   const mode = document.getElementById('newSheetModeSelect').value;
+  const skipRow = document.getElementById('nsSkipExcludedRow');
+  const hasRosterCopy = (mode === 'copy_roster_practical' || mode === 'copy_roster_academic' || mode === 'copy_all');
+  if (skipRow) skipRow.style.display = hasRosterCopy ? 'flex' : 'none';
   if (mode === 'copy_roster_practical' || mode === 'copy_roster_academic') {
     document.getElementById('nsClass').value = cur.meta.className || '';
     document.getElementById('nsGradeLevel').value = String(cur.meta.gradeLevel || 1);
@@ -107,6 +112,7 @@ function confirmCreateSheet() {
     teacherName: document.getElementById('nsTeacher').value.trim()
   };
 
+  const skipExcluded = Boolean(document.getElementById('nsSkipExcluded')?.checked);
   let nextSheet = null;
   if (mode === 'blank_practical') {
     nextSheet = createSheet('practical', meta);
@@ -117,8 +123,9 @@ function confirmCreateSheet() {
     nextSheet.categories = JSON.parse(JSON.stringify(cur.categories));
   } else if (mode === 'copy_roster_practical' || mode === 'copy_roster_academic') {
     const targetType = mode === 'copy_roster_practical' ? 'practical' : 'academic';
-    nextSheet = createSheet(targetType, meta, cur.students.length);
-    nextSheet.students = cur.students.map(s => ({
+    const srcStudents = skipExcluded ? cur.students.filter(s => !s.excluded) : cur.students;
+    nextSheet = createSheet(targetType, meta, Math.max(1, srcStudents.length));
+    nextSheet.students = srcStudents.map(s => ({
       ...createBlankStudent(),
       studentId: s.studentId,
       seatNo: s.seatNo,
@@ -127,11 +134,16 @@ function confirmCreateSheet() {
       name: s.name,
       excluded: s.excluded
     }));
+    if (nextSheet.students.length === 0) nextSheet.students.push(createBlankStudent());
   } else if (mode === 'copy_all') {
     nextSheet = JSON.parse(JSON.stringify(cur));
     nextSheet.id = uid('sheet');
     nextSheet.meta = meta;
     nextSheet.customTabName = false;
+    if (skipExcluded) {
+      nextSheet.students = nextSheet.students.filter(s => !s.excluded);
+      if (nextSheet.students.length === 0) nextSheet.students.push(createBlankStudent());
+    }
   }
 
   nextSheet.tabName = buildTabTitle(nextSheet.meta, nextSheet.type, appState.sheets.length + 1);

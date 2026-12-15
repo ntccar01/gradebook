@@ -281,6 +281,28 @@ function trimEmptyStudentRows() {
   renderAll();
 }
 
+function removeExcludedStudentRows() {
+  const sheet = getActiveSheet();
+  const excludedRows = sheet.students.filter(stu => Boolean(stu.excluded));
+  if (excludedRows.length === 0) {
+    notify('目前工作表沒有標記「休」的學生列。');
+    return;
+  }
+  const labels = excludedRows
+    .map(s => [s.studentId, s.name].filter(Boolean).join(' ') || '空白列')
+    .slice(0, 5);
+  const summary = labels.join('、') + (excludedRows.length > 5 ? ` 等共 ${excludedRows.length} 列` : '');
+  if (!confirm(`確定要移除本表共 ${excludedRows.length} 列已標記「休」的休學／轉出學生嗎？\n（包含：${summary}）\n移除後仍可按左上角「↩ 復原」救回。`)) {
+    return;
+  }
+  pushUndoSnapshot('移除所有休學列');
+  sheet.students = sheet.students.filter(stu => !stu.excluded);
+  if (sheet.students.length === 0) sheet.students.push(createBlankStudent());
+  saveState();
+  renderAll();
+  notify(`已移除 ${excludedRows.length} 列休學／轉出學生（可按左上角「↩ 復原」還原）。`, 'ok');
+}
+
 function sortStudentsBySeatOrId() {
   const sheet = getActiveSheet();
   const nonEmpty = [];

@@ -577,7 +577,9 @@
   }
   tbody tr.stu-row.row-excluded {
     background: #f1f5f9 !important;
-    opacity: 0.58;
+  }
+  tbody tr.stu-row.row-excluded td:not(.ctrl-col) {
+    opacity: 0.55;
   }
   tbody tr.stu-row.row-highlight-filter {
     background: #fef3c7 !important;
@@ -733,9 +735,23 @@
     background: #e2e8f0;
     color: #0f172a;
   }
+  .icon-btn.del {
+    color: #94a3b8;
+    font-weight: 700;
+  }
   .icon-btn.del:hover {
     background: #fee2e2;
     color: #dc2626;
+  }
+  tbody tr.stu-row.row-excluded .icon-btn.del {
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+  }
+  tbody tr.stu-row.row-excluded .icon-btn.del:hover {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
   }
 
   /* Table bottom actions & signature footer */
